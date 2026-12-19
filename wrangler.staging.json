@@ -1,0 +1,30 @@
+{
+  "name": "samsherif-staging",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/client"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "samsherif-staging",
+      "database_id": "55eff404-cfd2-448d-b5fd-938cb06ecf04"
+    }
+  ],
+  "vars": {
+    "AUTH_ENABLED": "false",
+    "BOOKING_ENABLED": "false",
+    "AUTO_LIVE_ENABLED": "false",
+    "IMPORT_ENABLED": "false",
+    "FEEDS_ENABLED": "false",
+    "MAIL_SEND_ENABLED": "false",
+    "TRANSACTIONAL_ENABLED": "false",
+    "STORE_ENABLED": "false",
+    "ACADEMY_ENABLED": "false"
+  },
+  "observability": { "enabled": true }
+}

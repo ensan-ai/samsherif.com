@@ -77,12 +77,47 @@ const worker = {
   },
 }
 
+async function stagingGate(request: Request, env: Cloudflare.Env & { STAGING_LOCK?: string }) {
+  const lock = env.STAGING_LOCK
+  if (!lock) return null
+  const url = new URL(request.url)
+  const cookies = request.headers.get('cookie') || ''
+  const authed = cookies.split(';').some((part) => part.trim() === 'staging=' + lock)
+  if (url.pathname === '/__staging' && request.method === 'POST') {
+    const form = await request.formData()
+    if (String(form.get('key') || '') === lock)
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: '/',
+          'Set-Cookie': 'staging=' + lock + '; Path=/; HttpOnly; Secure; SameSite=Lax',
+          'Cache-Control': 'no-store',
+        },
+      })
+    return new Response('Denied', { status: 401, headers: { 'Cache-Control': 'no-store' } })
+  }
+  if (authed) return null
+  return new Response(
+    '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sam Sherif staging</title><body style="background:#0b0a0c;color:#fff;font:16px sans-serif;padding:12vh 8%"><h1>Private staging</h1><form method="post" action="/__staging"><input name="key" type="password" autocomplete="current-password" required><button>Enter</button></form></body>',
+    {
+      status: 401,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex,nofollow',
+      },
+    },
+  )
+}
+
 const service = {
   scheduled: worker.scheduled,
   async fetch(...args: Parameters<typeof worker.fetch>) {
     const start = Date.now()
     const requestId = crypto.randomUUID()
     try {
+      const gated = await stagingGate(args[0], args[1] as Cloudflare.Env & { STAGING_LOCK?: string })
+      if (gated) return gated
       const response = await worker.fetch(...args)
       const result = new Response(response.body, response)
       result.headers.set('X-Content-Type-Options', 'nosniff')

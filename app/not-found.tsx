@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 export default function NotFound() {
   return (
     <main className="detail">
@@ -7,9 +9,9 @@ export default function NotFound() {
       <p>This page could not be found.</p>
       <p>الصفحة دي مش موجودة.</p>
       <p>
-        <a href="/">Home</a>
+        <Link href="/">Home</Link>
         {' · '}
-        <a href="/ar/">الرئيسية</a>
+        <Link href="/ar/">الرئيسية</Link>
       </p>
     </main>
   )

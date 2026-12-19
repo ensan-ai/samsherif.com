@@ -1,6 +1,6 @@
 # Release candidate · 19 December 2026
 
-Local candidate on `preview/code-games` at `32e40da`. This is not a public launch. Main, DNS, mail, booking, auth and paid services stay unchanged until Sam approves a specific release.
+Private staging is live at https://samsherif-staging.me-dxb-ae.workers.dev behind a staging lock. This is not a public launch. Main, DNS, mail, booking, auth and paid services stay unchanged until Sam approves a specific release.
 
 ## What is ready locally
 
@@ -25,14 +25,14 @@ Local preview: http://127.0.0.1:8820
 
 ## Owner actions still required
 
-1. Approve or reject this local candidate. No push, merge or public deploy without that approval.
-2. Confirm social URLs for `samsherif.ai` before any platform links go live.
-3. Provide Google OAuth client, owner subject and recovery identity for a private preview.
-4. Provide a private Cal.com event, real hours and a two-device booking pilot.
-5. Confirm Outlook inbox receipt; keep `hello@samsherif.com` off until mailbox and reply authentication pass.
-6. Approve RSS sources, Telegram bot credentials and newsletter sender DNS before enabling those flags.
-7. Review privacy copy, disclosures, asset licensing and real-device Safari/VoiceOver.
-8. Authorize isolated Cloudflare preview resources, secrets and backups. Do not reuse production data.
+1. Review the private staging URL. No merge to `main` or public domain launch without that approval.
+2. Refresh Wrangler login so R2 can be created for staging media uploads.
+3. Confirm social URLs for `samsherif.ai` before any platform links go live.
+4. Provide Google OAuth client, owner subject and recovery identity.
+5. Provide a private Cal.com event, real hours and a two-device booking pilot.
+6. Confirm Outlook inbox receipt; keep `hello@samsherif.com` off until mailbox and reply authentication pass.
+7. Approve RSS sources, Telegram bot credentials and newsletter sender DNS before enabling those flags.
+8. Review privacy copy, disclosures, asset licensing and real-device Safari/VoiceOver.
 
 ## Intentionally off
 
