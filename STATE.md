@@ -66,3 +66,7 @@ Tested tree at 42490b29988819bf5dbf24366de07baa95a295e3. Files via git show --st
 ## 2026-12-19 • Codex task/e13 • E13 persist avatars and moderate community participation
 
 Tested tree at 00fe86f6292d8162fa3e506d869e960a41e257ac. Files via git show --stat 00fe86f. node --import tsx scripts/local-db.mjs and tests/community.mjs, npm run build and node_modules/.bin/tsc --noEmit passed. GET /tools/translate on port 8800 rendered form. Signed local fixture only, private UI pilot pending. Next e10. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e10 • E10 deduplicate scoped Telegram and manual URL drafts
+
+Tested tree at 273a7dbd257aa3efbb2fc056df8f229e36752a6c. Files via git show --stat 273a7db. node --import tsx scripts/local-db.mjs and tests/imports.mjs passed. npm run build and node_modules/.bin/tsc --noEmit passed. GET webhook 405. Metadata egress and live bot callbacks disabled pending authorized resources. Next e11. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
