@@ -5,15 +5,22 @@ export async function community(db: D1Database, req: Request, user?: Actor) {
   const url = new URL(req.url),
     path = url.pathname
   const q = (sql: string, ...args: unknown[]) => db.prepare(sql).bind(...args)
-  if (!user)
+  if (!user) {
+    const target = url.searchParams.get('target')
     return reply(
       (
-        await q(
-          "SELECT s.id,s.body,m.alias,m.avatar_id FROM submissions s JOIN members m ON m.id=s.author_id JOIN published p ON p.id=s.target_id WHERE p.id=? AND m.status='active' AND s.state='accepted' ORDER BY s.reviewed_at DESC LIMIT 50",
-          url.searchParams.get('target'),
+        await (target
+          ? q(
+              "SELECT s.id,s.body,m.alias,m.avatar_id FROM submissions s JOIN members m ON m.id=s.author_id JOIN published p ON p.id=s.target_id WHERE p.id=? AND m.status='active' AND s.state='accepted' ORDER BY s.reviewed_at DESC LIMIT 50",
+              target,
+            )
+          : q(
+              "SELECT s.id,s.body,m.alias,m.avatar_id FROM submissions s JOIN members m ON m.id=s.author_id JOIN published p ON p.id=s.target_id WHERE m.status='active' AND s.state='accepted' ORDER BY s.reviewed_at DESC LIMIT 50",
+            )
         ).all()
       ).results,
     )
+  }
   const data = await body(req)
   const match = path.match(/^\/api\/me\/reactions\/([a-f0-9-]{36})$/)
   if (match && req.method === 'DELETE') {

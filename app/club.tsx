@@ -4,7 +4,7 @@ export default function Club({ ar }: { ar: boolean }) {
   const t = (en: string, arabic: string) => (ar ? arabic : en)
   const [items, setItems] = useState<{ id: string; body: string; alias: string }[]>([])
   useEffect(() => {
-    fetch('/api/submissions?target=')
+    fetch('/api/submissions')
       .then((r) => (r.ok ? r.json() : []))
       .then((rows) => setItems(Array.isArray(rows) ? rows : []))
       .catch(() => setItems([]))

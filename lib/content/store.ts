@@ -20,6 +20,21 @@ export const snapshot = z
       .regex(/^\/(?:(?:f[1-4]|translate|orbit)\.webp|api\/media\?id=[a-f0-9-]{36})$/)
       .optional(),
     prompt: z.string().max(10000).optional(),
+    steps: z.array(z.string().trim().min(1).max(400)).max(12).optional(),
+    resources: z
+      .array(
+        z
+          .object({
+            label: z.string().trim().min(1).max(80),
+            url: z.string().url().max(2048).startsWith('https://'),
+            disclosure: z.string().max(160).optional(),
+          })
+          .strict(),
+      )
+      .max(8)
+      .optional(),
+    rights: z.string().max(200).optional(),
+    keywords: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
     slide: z.number().int().min(0).max(999).default(0),
     tools: z.array(z.string().uuid()).max(12).default([]),
     goals: z

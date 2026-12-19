@@ -101,6 +101,44 @@ export async function agent(req: Request, db: D1Database, enabled: boolean) {
       .run()
     return reply(result, 201)
   }
+  const draftMatch = path.match(/^\/api\/v1\/agent\/drafts\/([a-f0-9-]{36})(?:\/(preview|submit-review))?$/)
+  if (draftMatch) {
+    const job = await db
+      .prepare('SELECT id,draft_id,state FROM agent_jobs WHERE draft_id=? AND token_id=?')
+      .bind(draftMatch[1], actor.id)
+      .first<{ id: string; draft_id: string; state: string }>()
+    if (!job) throw problem(404)
+    const revision = await db
+      .prepare('SELECT seq,payload_json FROM revisions WHERE content_id=? ORDER BY seq DESC LIMIT 1')
+      .bind(job.draft_id)
+      .first<{ seq: number; payload_json: string }>()
+    if (draftMatch[2] === 'preview' && req.method === 'GET')
+      return reply({ draftId: job.draft_id, public: false, payload: JSON.parse(revision!.payload_json) })
+    if (draftMatch[2] === 'submit-review' && req.method === 'POST') {
+      await db.prepare("UPDATE agent_jobs SET state='review' WHERE id=?").bind(job.id).run()
+      return reply({ draftId: job.draft_id, status: 'review', public: false })
+    }
+    if (!draftMatch[2] && req.method === 'PATCH') {
+      if (!actor.scopes.split(' ').includes('drafts:write')) throw problem(403)
+      const input = draftInput.partial().extend({ expectedVersion: z.number().int().positive() }).parse(await body(req))
+      if (input.expectedVersion !== revision!.seq) throw problem(409)
+      const current = JSON.parse(revision!.payload_json)
+      const next = snapshot.parse({
+        ...current,
+        slug: input.slug || current.slug,
+        en: input.localeContent?.en || current.en,
+        ar: input.localeContent?.ar || current.ar,
+        prompt: input.prompt ?? current.prompt,
+      })
+      await db
+        .prepare(
+          'INSERT INTO revisions(content_id,seq,base_version,schema_version,payload_json,actor_ref) VALUES(?,?,?,1,?,?)',
+        )
+        .bind(job.draft_id, revision!.seq + 1, revision!.seq, JSON.stringify(next), 'agent:' + actor.id)
+        .run()
+      return reply({ draftId: job.draft_id, version: revision!.seq + 1, status: 'draft', public: false })
+    }
+  }
   const jobMatch = path.match(/^\/api\/v1\/agent\/jobs\/([a-f0-9-]{36})$/)
   if (jobMatch && req.method === 'GET') {
     const row = await db

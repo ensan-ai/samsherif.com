@@ -76,6 +76,36 @@ export async function games(req: Request, db: D1Database, env: Flags, actor?: Ac
       },
     })
   }
+  if (path === '/api/v1/games/daily' && req.method === 'GET') {
+    const rows = await published(db)
+    if (!rows.length) return reply({ available: false })
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date())
+    const pick = rows[Math.abs([...day].reduce((n, ch) => n + ch.charCodeAt(0), 0)) % rows.length]
+    const payload = JSON.parse(pick.payload_json)
+    return reply({
+      available: true,
+      day,
+      question: publicQuestion(
+        {
+          id: pick.id,
+          version: pick.version,
+          track: 'general',
+          stage: pick.stage,
+          mode: pick.mode,
+          difficulty: 1,
+          status: 'published',
+          en: payload.en,
+          ar: payload.ar,
+          answer: 'a',
+          explainEn: 'hidden',
+          explainAr: 'مخفي هنا',
+          provenance: 'server',
+          reviewedAt: 1,
+        },
+        locale,
+      ),
+    })
+  }
   if (path === '/api/v1/games/leaderboard' && req.method === 'GET') {
     if (!flagsOn(env, 'LEADERBOARD')) return reply({ enabled: false, items: [], you: null })
     const cursor = url.searchParams.get('cursor')

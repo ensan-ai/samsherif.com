@@ -5,6 +5,10 @@ import { agent } from './agent'
 import { academy } from './academy'
 import { record, readiness } from './metrics'
 import { problem } from './content/store'
+import { seedLocal } from './local-seed'
+import { body, reply } from './auth/gateway'
+import { issueToken } from './agent'
+import { z } from 'zod'
 type Env = Cloudflare.Env & {
   GAMES_RANKED?: string
   LEADERBOARD?: string
@@ -23,6 +27,8 @@ export function v1Route(req: Request, env: Env) {
   if (!path.startsWith('/api/v1/')) return
   return guarded(async () => {
     const db = env.DB!
+    const host = new URL(req.url).hostname
+    if (host === '127.0.0.1' || host === 'localhost') await seedLocal(db)
     if (path.startsWith('/api/v1/agent/')) return agent(req, db, localOn(env, 'AGENT_API'))
     if (req.method !== 'GET' && req.method !== 'HEAD') await protect(req, db)
     const actor = await authorize(req, env).catch(() => undefined)
@@ -47,6 +53,19 @@ export function v1Route(req: Request, env: Env) {
     if (path === '/api/v1/studio/readiness' && req.method === 'GET') {
       if (actor?.role !== 'owner') throw problem(403)
       return Response.json(await readiness(db), { headers: { 'Cache-Control': 'private,no-store' } })
+    }
+    if (path === '/api/v1/studio/agent-tokens' && req.method === 'POST') {
+      if (actor?.role !== 'owner') throw problem(403)
+      return reply(await issueToken(db, ['drafts:write']), 201)
+    }
+    if (path === '/api/v1/me/leaderboard' && req.method === 'PATCH') {
+      if (!actor) throw problem(401)
+      const input = z.object({ optIn: z.boolean() }).parse(await body(req))
+      await db
+        .prepare('UPDATE members SET leaderboard_opt_in=? WHERE id=?')
+        .bind(input.optIn ? 1 : 0, actor.id)
+        .run()
+      return reply({ listed: input.optIn })
     }
     throw problem(404)
   })

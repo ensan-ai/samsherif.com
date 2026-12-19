@@ -404,7 +404,21 @@ export default function Site({
           <h1>{title(direct)}</h1>
           <p>{desc(direct)}</p>
           {direct.image && cover(direct)}
-          {direct.prompt && <pre>{direct.prompt}</pre>}
+          {direct.prompt && (
+            <div className="promised">
+              <pre>{direct.prompt}</pre>
+              <button className="primary" onClick={() => direct.prompt && copy(direct.prompt)}>
+                {t('Copy prompt', 'انسخ البرومبت')}
+              </button>
+            </div>
+          )}
+          {direct.steps?.length ? (
+            <ol>
+              {direct.steps.map((step: string) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          ) : null}
           <div className="actions">
             {[direct.url, direct.reel].map(
               (u, i) =>
@@ -414,6 +428,11 @@ export default function Site({
                   </a>
                 ),
             )}
+            {(direct.resources || []).map((resource: { label: string; url: string }) => (
+              <a key={resource.url} href={resource.url} target="_blank" rel="noopener noreferrer">
+                {resource.label}
+              </a>
+            ))}
             {direct.related.map((r: Item['related'][number]) => (
               <a key={r.id} href={r.path}>
                 {r.title}
@@ -536,6 +555,24 @@ export default function Site({
           )}
           <LogoBand ar={ar} settings={d.band} />
           <Goals ar={ar} items={items} card={card} />
+          <section className="row">
+            <div className="heading">
+              <h2>{t('Daily challenge', 'تحدي اليوم')}</h2>
+              <a href={path('games')}>{t('Open the Playground', 'افتح ساحة التحدي')}</a>
+            </div>
+            <p>
+              {t(
+                'Five plain-language questions. No account needed for practice.',
+                'خمس أسئلة بلغة بسيطة. التدريب مش محتاج حساب.',
+              )}
+            </p>
+          </section>
+          <section className="row">
+            <div className="heading">
+              <h2>{t('The Lab', 'المعمل')}</h2>
+              <a href={path('academy')}>{t('See planned paths', 'شوف المسارات المخططة')}</a>
+            </div>
+          </section>
           {d.rows.map(row)}
           {newsList()}
           <section className="row">
@@ -565,7 +602,15 @@ export default function Site({
                 {items
                   .filter((x: Item) => x.kind === 'reels' || x.prompt)
                   .map((x: Item) => (
-                    <a key={x.id} className="card" href={(ar ? '/ar' : '') + (x.path || path('guides'))}>
+                    <a
+                      key={x.id}
+                      className="card"
+                      href={
+                        x.kind === 'reels'
+                          ? (ar ? '/ar' : '') + x.path
+                          : (ar ? '/ar' : '') + (x.path || path('guides'))
+                      }
+                    >
                       <strong>{title(x)}</strong>
                       <span>{desc(x)}</span>
                     </a>
@@ -589,6 +634,13 @@ export default function Site({
                   </a>
                 </article>
               )}
+              <div className="choices">
+                {['AI', 'Tools', 'Business', 'Tech'].map((tab) => (
+                  <button key={tab} type="button">
+                    {tab}
+                  </button>
+                ))}
+              </div>
               {newsList()}
             </>
           ) : (

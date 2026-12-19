@@ -25,6 +25,7 @@ export default function Playground({ ar }: { ar: boolean }) {
   const [feedback, setFeedback] = useState('')
   const [board, setBoard] = useState<Board>()
   const [busy, setBusy] = useState(false)
+  const [rank, setRank] = useState<{ xp: number; tier: string; mastered: number }>()
   useEffect(() => {
     call<{ count: number }>('/api/v1/games/bank')
       .then((x) => setCount(x.count))
@@ -32,7 +33,23 @@ export default function Playground({ ar }: { ar: boolean }) {
     call<Board>('/api/v1/games/leaderboard')
       .then(setBoard)
       .catch(() => setBoard({ enabled: false, items: [], you: null }))
-  }, [])
+    fetch('/api/v1/me/game-rank', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((value) => setRank(value as { xp: number; tier: string; mastered: number } | undefined))
+      .catch(() => undefined)
+    const saved = sessionStorage.getItem('sam.game.session')
+    if (saved)
+      call<{ id: string; question?: Question; done: boolean }>(
+        '/api/v1/games/sessions/' + saved + '?locale=' + (ar ? 'ar' : 'en'),
+      )
+        .then((next) => {
+          if (!next.done && next.question) {
+            setSession(saved)
+            setQuestion(next.question)
+          }
+        })
+        .catch(() => sessionStorage.removeItem('sam.game.session'))
+  }, [ar])
   async function start() {
     setBusy(true)
     setFeedback('')
@@ -43,6 +60,7 @@ export default function Playground({ ar }: { ar: boolean }) {
         stage: 'rookie',
       })
       setSession(next.id)
+      sessionStorage.setItem('sam.game.session', next.id)
       setQuestion(next.question)
     } catch {
       setFeedback(t('The challenge is unavailable right now.', 'التحدي مش متاح دلوقتي.'))
@@ -72,6 +90,7 @@ export default function Playground({ ar }: { ar: boolean }) {
       if (result.done) {
         setQuestion(undefined)
         setSession('')
+        sessionStorage.removeItem('sam.game.session')
       } else {
         const next = await call<{ question?: Question; done: boolean }>(
           '/api/v1/games/sessions/' + session + '?locale=' + (ar ? 'ar' : 'en'),
@@ -104,6 +123,11 @@ export default function Playground({ ar }: { ar: boolean }) {
               ? t(count + ' reviewed questions ready.', count + ' سؤال مراجع جاهز.')
               : t('Questions are not published yet.', 'الأسئلة لسه مش منشورة.')}
           </p>
+          {rank && (
+            <p>
+              {rank.tier} · {rank.xp} XP · {rank.mastered}/200
+            </p>
+          )}
           {!question && (
             <button className="primary" disabled={!count || busy} onClick={start}>
               {t('Start a 5-question round', 'ابدأ جولة من ٥ أسئلة')}
@@ -126,6 +150,19 @@ export default function Playground({ ar }: { ar: boolean }) {
               {t('You', 'إنت')}: {board.you.tier} · {board.you.xp} XP
               {board.you.listed ? '' : t(' · not listed', ' · مش ظاهر')}
             </p>
+          )}
+          {rank && (
+            <button
+              onClick={() =>
+                call('/api/v1/me/leaderboard', 'PATCH', { optIn: !board?.you?.listed }).then(() =>
+                  call<Board>('/api/v1/games/leaderboard').then(setBoard),
+                )
+              }
+            >
+              {board?.you?.listed
+                ? t('Hide me from the public board', 'اخفيني من اللوحة العامة')
+                : t('Show my alias on the public board', 'اظهر اسمي على اللوحة العامة')}
+            </button>
           )}
         </aside>
       </section>

@@ -106,7 +106,7 @@ await fixtures(async ({ db, login, env, request }) => {
   const issued = await issueToken(db, ['drafts:write'])
   const draftReq = request(null, '/api/v1/agent/drafts', 'POST', {
     kind: 'reel',
-    slug: 'live-translate-reel',
+    slug: 'agent-draft-reel',
     localeContent: {
       en: { title: 'Live translation reel', summary: 'Open the public translate page and check the result.' },
       ar: { title: 'ريل الترجمة', summary: 'افتح صفحة الترجمة العامة وراجع النتيجة.' },
@@ -120,7 +120,7 @@ await fixtures(async ({ db, login, env, request }) => {
   const again = await v1Route(
     request(null, '/api/v1/agent/drafts', 'POST', {
       kind: 'reel',
-      slug: 'live-translate-reel',
+      slug: 'agent-draft-reel',
       localeContent: {
         en: { title: 'Live translation reel', summary: 'Open the public translate page and check the result.' },
         ar: { title: 'ريل الترجمة', summary: 'افتح صفحة الترجمة العامة وراجع النتيجة.' },
@@ -130,8 +130,19 @@ await fixtures(async ({ db, login, env, request }) => {
     env,
   )
   assert.equal((await again.json()).draftId, draft.draftId)
-  const leaked = await publicRoute(db, new URL('https://test.invalid/reels/live-translate-reel'))
+  const leaked = await publicRoute(db, new URL('https://test.invalid/reels/agent-draft-reel'))
   assert.equal(leaked.status, 404)
+  const daily = await (await call(null, '/api/v1/games/daily?locale=en')).json()
+  assert.equal(daily.available, true)
+  assert.equal('answer' in daily.question, false)
+  const preview = await v1Route(
+    request(null, '/api/v1/agent/drafts/' + draft.draftId + '/preview', 'GET', undefined, {
+      authorization: 'Bearer ' + issued.token,
+    }),
+    env,
+  )
+  assert.equal(preview.status, 200)
+  assert.equal((await preview.json()).public, false)
   await db.prepare('UPDATE agent_tokens SET revoked_at=unixepoch() WHERE id=?').bind(issued.id).run()
   const revoked = await v1Route(
     request(null, '/api/v1/agent/jobs/' + draft.jobId, 'GET', undefined, {

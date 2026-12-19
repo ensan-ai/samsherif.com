@@ -184,3 +184,11 @@ Implemented V7-00 through V7-12 on the existing local tree without resetting to 
 Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `node scripts/validate-brand-assets.mjs`, `PORT=8820 npm run test:browser`, `npm run rehearse`, local `/api/v1/games/bank` count 200, guest Arabic session without answer keys. Browser: EN/AR games, reels, academy, news, connect at 390/768/1440. LCP local cold runs stayed near 0.75–0.78s. `npm audit` reported existing high findings in `zod` and `source-map-js`; no force upgrade.
 
 Blocked: second Google member account, Cal.com live slots, approved RSS sources, mail DNS, Safari/VoiceOver, staging/production update, `samsherif.com` zone on this Cloudflare account. Rollback: revert the V7 commit and restore the pre-0011 local D1 snapshot if needed. Next: wait for owner approval before any hosted update.
+
+## 2026-12-19 • Cursor preview/code-games • Close remaining local V7 gaps
+
+Added local reel resources with copy/steps/short links, daily challenge, session resume, leaderboard opt-in, agent draft preview/edit/review, Studio short-link and token controls, a clearly marked academy fixture player with captions, My Space links, and Club listing of accepted notes. Localhost seeds the fixture content only. Hosted Workers stay unchanged.
+
+Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `npm run rehearse`, `PORT=8820 npm run test:browser`, `gitleaks detect --source .` (no leaks in git). Checks: `/reels/live-translate-reel` 200 with copy and steps, `/r/live-translate-reel` 301, academy fixture player visible, daily challenge hides answers. Browser LCP stayed near 0.70–0.76s.
+
+Still blocked on owner actions listed above. No push, DNS, mail, paid service or deploy.

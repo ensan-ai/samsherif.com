@@ -4,6 +4,7 @@ import { scheduledNews } from '../lib/integrations/news'
 import { privateRoute } from '../lib/private'
 import { publicRoute } from '../lib/content/routes'
 import { v1Route } from '../lib/v1'
+import { seedLocal } from '../lib/local-seed'
 import handler from 'vinext/server/fetch-handler'
 import { runWithConnectorBinding } from '../lib/connector-context'
 import type { ConnectorBinding } from '../lib/connector-contract.mjs'
@@ -23,6 +24,8 @@ const worker = {
       if (settings.STORE_ENABLED !== 'true' || !(await authorize(request, env).catch(() => null)))
         return new Response(null, { status: 404, headers: { 'Cache-Control': 'private,no-store' } })
     }
+    const host = new URL(request.url).hostname
+    if ((host === '127.0.0.1' || host === 'localhost') && env.DB) await seedLocal(env.DB)
     const platform = v1Route(request, env)
     if (platform) return platform
     const restricted = privateRoute(request, env)

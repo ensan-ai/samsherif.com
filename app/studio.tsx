@@ -124,6 +124,32 @@ export default function Studio() {
       </form>
       {queue.owner && (
         <>
+          {kind === 'reel' && data.slug && (
+            <p>
+              Short link: /r/{data.slug}{' '}
+              <button type="button" onClick={() => navigator.clipboard.writeText(location.origin + '/r/' + data.slug)}>
+                Copy short link
+              </button>
+            </p>
+          )}
+          {queue?.owner && (
+            <button
+              type="button"
+              onClick={() =>
+                fetch('/api/v1/studio/agent-tokens', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'x-sam-action': 'edit' },
+                  body: '{}',
+                })
+                  .then((r) => r.json() as Promise<{ token?: string }>)
+                  .then((x) =>
+                    status(x.token ? 'Agent token created. Copy it now; it is shown once.' : 'Token unavailable'),
+                  )
+              }
+            >
+              Create agent draft token
+            </button>
+          )}
           <Health />
           <Moderation />
           <Campaigns />

@@ -73,6 +73,9 @@ export async function account(db: D1Database, req: Request, user: Actor) {
         saves: await saves(),
         reactions: (await q('SELECT content_id,kind FROM reactions WHERE member_id=?').all()).results,
         submissions: (await q('SELECT body,url,state FROM submissions WHERE author_id=?').all()).results,
+        game: await q('SELECT xp,mastered,tier FROM rank_projection WHERE member_id=?').first(),
+        progress: (await q('SELECT lesson_id,offset_seconds,completed_at FROM progress WHERE member_id=?').all())
+          .results,
       })
     if (path === '/api/me/delete-request' && user.role === 'member') {
       await db.batch([

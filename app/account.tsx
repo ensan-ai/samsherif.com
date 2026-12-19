@@ -23,14 +23,19 @@ function Space({ ar }: { ar: boolean }) {
   useEffect(() => {
     fetch('/api/v1/me/game-rank', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
-      .then(setRank)
+      .then((value) => setRank(value as { xp: number; tier: string; mastered: number } | undefined))
       .catch(() => setRank(undefined))
   }, [])
   if (!rank) return null
   return (
-    <p>
-      {(ar ? 'مساحتي' : 'My Space') + ' · ' + rank.tier + ' · ' + rank.xp + ' XP · ' + rank.mastered}
-    </p>
+    <section>
+      <h2>{ar ? 'مساحتي' : 'My Space'}</h2>
+      <p>
+        {rank.tier} · {rank.xp} XP · {rank.mastered}/200
+      </p>
+      <a href={ar ? '/ar/games' : '/games'}>{ar ? 'كمّل التحدي' : 'Resume the challenge'}</a>
+      <a href={ar ? '/ar/academy' : '/academy'}>{ar ? 'المعمل' : 'The Lab'}</a>
+    </section>
   )
 }
 export default function Account({ ar, standalone }: { ar: boolean; standalone?: boolean }) {
