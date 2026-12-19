@@ -8,6 +8,13 @@
       "when": 1797582770998,
       "tag": "0000_flat_gorgon",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797674607121,
+      "tag": "0001_publication",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,40 @@
+import {z} from 'zod'
+const localized=z.object({title:z.string().trim().min(1).max(180),summary:z.string().max(10000)}).strict()
+export const snapshot=z.object({
+ slug:z.string().regex(/^[a-z0-9-]{1,80}$/),
+ en:localized.optional(),ar:localized.optional(),
+ url:z.string().url().max(2048).startsWith('https://').optional(),
+ reel:z.string().url().regex(/^https:\/\/(www\.)?instagram\.com\//).optional(),
+ image:z.string().regex(/^\/[\w-]+\.(webp|png|jpg)$/).optional(),
+ prompt:z.string().max(10000).optional(),slide:z.number().int().min(0).max(999).default(0),
+ tools:z.array(z.string().uuid()).max(12).default([]),
+ goals:z.array(z.enum(['video','design','data','apps','automation','business','learning','research'])).max(8).default([])
+}).strict().refine(x=>x.en||x.ar)
+type Action='save'|'publish'|'restore'|'hide'|'retire'
+export function problem(status:number){return Object.assign(new Error('Request rejected'),{status})}
+export async function write(db:D1Database,actor:{id:string,role:string},action:Action,id:string,base:number,input?:unknown,kind?:string,legacy?:string){
+ if(actor.role!=='owner'&&!(actor.role==='editor'&&action==='save'))throw problem(403)
+ if(!Number.isSafeInteger(base)||base<0||(!base&&(!kind||action!=='save')))throw problem(422)
+ const q=(sql:string,...args:unknown[])=>db.prepare(sql).bind(...args)
+ const seq=base+1
+ const raw=action==='save'?input:await q('SELECT payload_json FROM revisions WHERE content_id=? AND seq=?',id,action==='restore'?input:base).first<string>('payload_json')
+ if(!raw)throw problem(409)
+ const data=snapshot.parse(action==='save'?raw:JSON.parse(String(raw)))
+ const batch:D1PreparedStatement[]=[]
+ if(!base)batch.push(q('INSERT INTO content(id,kind) VALUES(?,?)',id,kind))
+ batch.push(q('INSERT INTO revisions(content_id,seq,base_version,payload_json,actor_ref) VALUES(?,?,?,?,?)',id,seq,base,JSON.stringify(data),actor.id))
+ if(legacy)batch.push(q("INSERT INTO legacy_map VALUES('site',?,?,?)",data.slug,id,legacy))
+ if(action==='publish'){
+  batch.push(q('INSERT INTO releases(content_id,seq,owner_ref) VALUES(?,?,?) ON CONFLICT(content_id) DO UPDATE SET seq=excluded.seq,owner_ref=excluded.owner_ref,published_at=unixepoch()',id,seq,actor.id),
+    q("UPDATE content SET state='public',first_published_at=coalesce(first_published_at,unixepoch()) WHERE id=?",id))
+ }
+ if(action==='hide'||action==='retire')batch.push(q('UPDATE content SET state=? WHERE id=?',action==='hide'?'hidden':'retired',id))
+ if(action!=='save')batch.push(db.prepare('UPDATE catalog SET epoch=epoch+1,changed_at=unixepoch()'),
+   q("INSERT INTO jobs(id,dedup_key,kind,target_ref) VALUES(?,?,'catalog',?)",crypto.randomUUID(),id+':'+seq,id))
+ batch.push(q('INSERT INTO audit(id,actor_ref,action,target_ref,seq,request_id) VALUES(?,?,?,?,?,?)',crypto.randomUUID(),actor.id,action,id,seq,crypto.randomUUID()))
+ try{await db.batch(batch)}catch(e){
+  if(/stale_revision|UNIQUE constraint/.test(String(e)))throw problem(409)
+  throw e
+ }
+ return {id,version:seq}
+}
