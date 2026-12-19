@@ -54,3 +54,7 @@ Tested tree at 44bb3f98e4d311602d53c9279d2351f64553275d. Files via git show --st
 ## 2026-12-19 • Codex task/e08 • E08 search published locale index locally with Ask Sam
 
 Tested tree at d7e28221fb468d82e04204051231b674ac28e3a2. Files via git show --stat d7e2822. node --import tsx tests/search.mjs passed 27/27 answerable per locale and six empty cases. PORT=8797 node tests/privacy.mjs verified question absent from requests. npm run build and node_modules/.bin/tsc --noEmit passed. MiniSearch 7.2.0 MIT zero runtime deps, no install warnings, lazy chunk 18310 bytes. Broader real query evaluation pending. Next e12. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e12 • E12 isolate Google auth, sessions and member records
+
+Tested tree at ca09a9364ecdd86063041db07859fdb62fb45b0e. Files via git show --stat ca09a93. node --import tsx scripts/local-db.mjs and tests/access.mjs passed on local D1. node_modules/.bin/tsc --noEmit, npm run build, PORT=8798 node --import tsx tests/routes.mjs passed. Worker modules reported 915.54 KiB additional. Guest 401, disabled provider 503, account private no-store. Live Google pilot and final erasure blocked. Next e09. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
