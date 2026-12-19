@@ -1,3 +1,4 @@
+import {authorize} from '../lib/auth/provider'
 import {scheduledNews} from '../lib/integrations/news'
 import {privateRoute} from "../lib/private";
 import {publicRoute} from "../lib/content/routes";
@@ -8,6 +9,11 @@ import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 const worker = {
   scheduled(_:ScheduledController,env:Cloudflare.Env,ctx:ExecutionContext){ctx.waitUntil(scheduledNews(env))},
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const area=new URL(request.url).pathname.match(/^\/(?:ar\/)?(academy|store)\/?$/)?.[1]
+    if(area){
+      const settings=env as Cloudflare.Env & {ACADEMY_ENABLED?:string,STORE_ENABLED?:string}
+      if((area==='academy'?settings.ACADEMY_ENABLED:settings.STORE_ENABLED)!=='true'||!await authorize(request,env).catch(()=>null))return new Response(null,{status:404,headers:{'Cache-Control':'private,no-store'}})
+    }
     const restricted=privateRoute(request,env);
     if(restricted)return restricted;
     if (request.method === "GET" || request.method === "HEAD") {
