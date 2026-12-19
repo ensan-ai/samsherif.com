@@ -1,0 +1,29 @@
+import { spawnSync } from 'node:child_process'
+const browser = process.argv.includes('--browser')
+const suites = browser
+  ? ['browser', 'routes', 'privacy', 'home', 'private-ui', 'quality']
+  : [
+      'storage',
+      'relations',
+      'search',
+      'booking',
+      'presence',
+      'access',
+      'studio',
+      'imports',
+      'news',
+      'community',
+      'consent',
+      'mail',
+      'preview',
+    ]
+for (const suite of suites) {
+  const args = ['--import', 'tsx', 'tests/' + suite + '.mjs']
+  if (suite === 'browser') args.push('E17')
+  const result = spawnSync(process.execPath, args, {
+    stdio: 'inherit',
+    timeout: 120000,
+    env: { ...process.env, PORT: process.env.PORT || '8791' },
+  })
+  if (result.status !== 0) throw Error(suite + ' failed')
+}

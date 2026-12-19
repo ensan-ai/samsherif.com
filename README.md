@@ -33,3 +33,20 @@ Source, lockfile, starter helpers, Drizzle migration, original local assets, fon
 ## Local publication database (E06 onward)
 
 After npm run install:ci, use `node --import tsx scripts/local-db.mjs` before npm run build and npm start. This replaces the manual 0000 step on new installations. It also accepts the empty E01 baseline. Only use the isolated default local Wrangler directory. The script tracks SQL migration names and seeds the public handoff fixture. Never point at real data. Run tests with `node --import tsx tests/storage.mjs` and `node --import tsx tests/relations.mjs`.
+
+## Integrated private verification
+
+Use Node 24 or newer in an isolated checkout. The first Mac run used Node 26.13.0. After the E06 local database step above, run these checks.
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+node scripts/validate-brand-assets.mjs
+npm run build
+npm start -- --port 8791
+```
+
+With the local server running, run `PORT=8791 npm run test:browser` from the repository in a second terminal. Use the matching Chromium binary (`node_modules/.bin/playwright-core install chromium` if missing). The browser harness uses a loopback Worker and signed synthetic identities in an isolated Miniflare database. It does not install an authentication bypass in the Worker. Local measurements and screenshots stay under .wrangler. The scripts do not require live provider secrets.
+
+Test dependencies are pinned to the local Chromium 1252 build via playwright-core 1.65.0-alpha-2026-10-30 (Apache-2.0), axe-core 4.14.1 (MPL-2.0), Prettier 3.6.2 (MIT). Two added and one updated, no install warnings. These are development-only. Refresh the browser pin before CI rollout. See STATE.md and docs/INTEGRATIONS.md for scope. No automatic production migration, paid integration, or public release is configured.
