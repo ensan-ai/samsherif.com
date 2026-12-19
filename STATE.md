@@ -30,3 +30,7 @@ Tested tree at f616f55472ba1aad59f0515e6c6dd5fc48ae5cb5. Files via git show --st
 ## 2026-12-19 • Codex task/b01 • B01 integrate amber mark, contextual photography and public contact
 
 Tested tree at 24ffb599411d77f5a9e95682e6e01b29f14f6277. Files via git show --stat 24ffb59. npm run build, node scripts/validate-brand-assets.mjs and PORT=8792 node tests/browser.mjs B01 passed. 30 Chromium captures under .wrangler/screens/B01. Inspected desktop hero comparison, Projects and mobile Arabic About. curl confirmed favicon. Next E04. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e04 • E04 guard versioned releases and rehearse legacy D1 recovery
+
+Tested tree at b9ee8e27bfd7b092add8607a0fcb02c2ac19d3fe. Files via git show --stat b9ee8e2. npm run db:generate -- --custom --name publication, node --import tsx tests/storage.mjs, node_modules/.bin/tsc --noEmit and npm run build passed. Miniflare clean and legacy migrations x2, 12 public + private draft, stale 409, injected rollback and isolated restore. Synthetic DB only. Media recovery pending E18. Next e05. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
