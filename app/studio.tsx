@@ -496,6 +496,8 @@ function Health() {
               {new Date(x.at * 1000).toISOString()} · {x.action}
             </p>
           ))}
+          <h3>V7 readiness</h3>
+          <p>Ranked games, leaderboard and agent drafts stay local until flags are enabled on a hosted Worker.</p>
           <h3>Publication checks</h3>
           {status.seo.map((x) => (
             <p key={x.slug}>

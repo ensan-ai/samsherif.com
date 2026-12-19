@@ -1,6 +1,8 @@
 'use client'
-import Games from './games'
+import Playground from './playground'
 import Preview from './preview'
+import Lab from './lab'
+import Club from './club'
 import Account, { Community } from './account'
 import Ask from './ask'
 import { useState, useEffect, useRef } from 'react'
@@ -61,9 +63,13 @@ export default function Site({
       (ar ? arabic : names)[pages.indexOf(k)] ||
       (
         {
-          reels: t('Reels', 'ريلز'),
+          reels: t('Reels', 'من الريلز'),
           resources: t('Resources', 'موارد'),
           'work-with-me': t('Work with me', 'اشتغل معايا'),
+          connect: t("Let's Talk", 'خلّينا نتكلم'),
+          academy: t('Learn', 'اتعلم'),
+          community: t('Community', 'المجتمع'),
+          privacy: t('Privacy', 'الخصوصية'),
         } as Record<string, string>
       )[k] ||
       '',
@@ -208,9 +214,17 @@ export default function Site({
     }
   }
   function links() {
-    return pages.map((p) => (
+    const primary = [
+      ['home', t('Home', 'الرئيسية')],
+      ['reels', t('Reels', 'من الريلز')],
+      ['tools', t('Tools', 'الأدوات')],
+      ['news', t('News', 'الأخبار')],
+      ['games', t('Games', 'الألعاب')],
+      ['academy', t('Learn', 'اتعلم')],
+    ]
+    return primary.map(([p, name]) => (
       <a key={p} className={p === page ? 'active' : ''} href={path(p)}>
-        {label(p)}
+        {name}
       </a>
     ))
   }
@@ -344,12 +358,42 @@ export default function Site({
         </div>
       </header>
       {page === 'games' ? (
-        <Games ar={ar} />
-      ) : page === 'academy' || page === 'store' ? (
+        <Playground ar={ar} />
+      ) : page === 'academy' ? (
+        <Lab ar={ar} />
+      ) : page === 'store' ? (
         <Preview area={page} ar={ar} />
+      ) : page === 'community' ? (
+        <Club ar={ar} />
       ) : page === 'preferences' ? (
         <main>
           <Newsletter ar={ar} />
+        </main>
+      ) : page === 'privacy' ? (
+        <main className="detail">
+          <h1>
+            {t('Privacy', 'الخصوصية')}
+            <i>.</i>
+          </h1>
+          <p>
+            {t(
+              'This site is run by Sam Sherif. Public pages show published tools, guides, projects and news. Search stays in your browser and is not sent to the server.',
+              'الموقع ده بيديره سام شريف. الصفحات العامة بتعرض الأدوات والأدلة والمشاريع والأخبار المنشورة. البحث بيحصل جوه المتصفح ومش بيتبعت للسيرفر.',
+            )}
+          </p>
+          <p>
+            {t(
+              'If you sign in with Google, the site stores your account identifier, public alias, avatar choice, bookmarks and session. Your email is used for sign-in and is not shown on public pages. Owner access is never granted from an email address alone.',
+              'لو دخلت بحساب جوجل، الموقع بيحفظ معرّف الحساب والاسم العام والصورة المختارة والمحفوظات والجلسة. الإيميل بيتستخدم للدخول ومش بيظهر في الصفحات العامة. صلاحية المالك مش بتتحدد من الإيميل لوحده.',
+            )}
+          </p>
+          <p>
+            {t(
+              'Email updates stay off until you confirm a subscription. Booking is currently arranged by email. Contact: ',
+              'تحديثات البريد بتفضل مقفولة لحد ما تأكد الاشتراك. الحجز دلوقتي بيتم بالإيميل. للتواصل: ',
+            )}
+            <a href="mailto:samsherif.media@outlook.com">samsherif.media@outlook.com</a>
+          </p>
         </main>
       ) : page === 'account' ? (
         <main>
@@ -503,14 +547,48 @@ export default function Site({
         <Studio />
       ) : (
         <main>
-          {page === 'work-with-me' ? (
+          {page === 'work-with-me' || page === 'connect' ? (
             <Booking standalone ar={ar} link={initial.calendar} />
+          ) : page === 'reels' ? (
+            <>
+              <h1>
+                {t('After the Reel', 'بعد الريل')}
+                <i>.</i>
+              </h1>
+              <p>
+                {t(
+                  'Open a published reel resource, copy the prompt, and keep going. No account is required.',
+                  'افتح مورد الريل المنشور، انسخ البرومبت، وكمّل. مش محتاج حساب.',
+                )}
+              </p>
+              <div className="grid">
+                {items
+                  .filter((x: Item) => x.kind === 'reels' || x.prompt)
+                  .map((x: Item) => (
+                    <a key={x.id} className="card" href={(ar ? '/ar' : '') + (x.path || path('guides'))}>
+                      <strong>{title(x)}</strong>
+                      <span>{desc(x)}</span>
+                    </a>
+                  ))}
+              </div>
+            </>
           ) : page === 'news' ? (
             <>
               <h1>
-                {t('News', 'الأخبار')}
+                {t('The Wire', 'على الرادار')}
                 <i>.</i>
               </h1>
+              {feed.items[0] && (
+                <article className="leadStory">
+                  <small>
+                    {feed.items[0].source} · {feed.items[0].date}
+                  </small>
+                  <h2>{feed.items[0].title}</h2>
+                  <a href={feed.items[0].url} target="_blank" rel="noopener noreferrer">
+                    {t('Open the original source', 'افتح المصدر الأصلي')}
+                  </a>
+                </article>
+              )}
               {newsList()}
             </>
           ) : (
@@ -588,6 +666,7 @@ export default function Site({
           <Mail />
           {t('Email updates', 'تحديثات البريد')}
         </a>
+        <a href={path('privacy')}>{t('Privacy', 'الخصوصية')}</a>
       </footer>
       <dialog
         ref={popup}
@@ -673,7 +752,20 @@ export default function Site({
               </div>
             </>
           ) : modal === 'menu' ? (
-            <div className="menu">{links()}</div>
+            <div className="menu">
+              {links()}
+              {[
+                ['guides', t('Guides', 'الأدلة')],
+                ['projects', t('Projects', 'المشاريع')],
+                ['about', t('About', 'عن سام')],
+                ['community', t('Community', 'المجتمع')],
+                ['work-with-me', t('Connect', 'تواصل')],
+              ].map(([p, name]) => (
+                <a key={p} href={path(p)}>
+                  {name}
+                </a>
+              ))}
+            </div>
           ) : modal === 'account' ? (
             <>
               <Account ar={ar} />

@@ -1,0 +1,36 @@
+{
+  "name": "samsherif-production",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/client"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "samsherif-production",
+      "database_id": "37bd65ab-5a94-4537-a9ae-6be04edadfba"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "samsherif-production"
+    }
+  ],
+  "vars": {
+    "AUTH_ENABLED": "false",
+    "BOOKING_ENABLED": "false",
+    "AUTO_LIVE_ENABLED": "false",
+    "IMPORT_ENABLED": "false",
+    "FEEDS_ENABLED": "false",
+    "MAIL_SEND_ENABLED": "false",
+    "TRANSACTIONAL_ENABLED": "false",
+    "STORE_ENABLED": "false",
+    "ACADEMY_ENABLED": "false"
+  },
+  "observability": { "enabled": true }
+}

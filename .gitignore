@@ -30,6 +30,9 @@ yarn-error.log*
 .env*
 .dev.vars*
 .staging-access
+.production-access
+.staging-oauth/
+client_secret*.json
 *.pem
 
 # Checkout-local tool state

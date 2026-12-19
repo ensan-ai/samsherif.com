@@ -18,6 +18,7 @@ const suites = browser
       'consent',
       'mail',
       'preview',
+      'v7',
     ]
 for (const suite of suites) {
   const args = ['--import', 'tsx', 'tests/' + suite + '.mjs']

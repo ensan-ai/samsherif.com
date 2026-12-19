@@ -18,6 +18,21 @@ export async function api<T = Result>(path: string, method = 'GET', data?: unkno
   if (!response.ok) throw Error(String(response.status))
   return (await response.json()) as T
 }
+function Space({ ar }: { ar: boolean }) {
+  const [rank, setRank] = useState<{ xp: number; tier: string; mastered: number }>()
+  useEffect(() => {
+    fetch('/api/v1/me/game-rank', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setRank)
+      .catch(() => setRank(undefined))
+  }, [])
+  if (!rank) return null
+  return (
+    <p>
+      {(ar ? 'مساحتي' : 'My Space') + ' · ' + rank.tier + ' · ' + rank.xp + ' XP · ' + rank.mastered}
+    </p>
+  )
+}
 export default function Account({ ar, standalone }: { ar: boolean; standalone?: boolean }) {
   const Heading = standalone ? 'h1' : 'h2'
   const t = (a: string, b: string) => (ar ? b : a)
@@ -64,6 +79,7 @@ export default function Account({ ar, standalone }: { ar: boolean; standalone?: 
       ) : (
         <>
           <Profile me={me} ar={ar} run={run} />
+          <Space ar={ar} />
           {me.role !== 'member' && <Link href="/studio">Studio</Link>}
           <button
             onClick={() =>

@@ -26,8 +26,11 @@ async function resolve({ params, searchParams }: Props) {
           'account',
           'studio',
           'preferences',
+          'privacy',
           'academy',
           'store',
+          'community',
+          'connect',
         ].includes(page)
   )
     notFound()
@@ -46,19 +49,27 @@ export async function generateMetadata(props: Props) {
   const path = item?.path || '/' + (page === 'home' ? '' : page)
   const title = item
     ? (ar ? item.ar : item.title) + ' · Sam Sherif'
-    : page === 'games'
+      : page === 'games'
       ? ar
         ? 'ألعاب البرمجة · سام شريف'
         : 'Sam Sherif Games'
+      : page === 'privacy'
+        ? ar
+          ? 'الخصوصية · سام شريف'
+          : 'Privacy · Sam Sherif'
       : 'Sam Sherif — AI Solutions Engineer'
   const description = item
     ? ar
       ? item.arDesc
       : item.desc
-    : page === 'games'
+      : page === 'games'
       ? ar
         ? 'اختار باك وحل ٣ تحديات ونزّل كود مشروعك.'
         : 'Pick a pack, solve three challenges and download your project.'
+      : page === 'privacy'
+        ? ar
+          ? 'إزاي موقع سام شريف بيتعامل مع الحساب والبحث والتواصل.'
+          : 'How the Sam Sherif site handles accounts, search and contact.'
       : ar
         ? 'أدوات ومشاريع سام شريف'
         : 'Tools and projects by Sam Sherif'

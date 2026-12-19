@@ -156,3 +156,31 @@ R2 bucket creation failed because the current Wrangler OAuth token lacks R2 scop
 Commands: `git push -u origin preview/code-games`, `npx wrangler d1 create samsherif-staging`, remote D1 migrations and seed, `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `npx wrangler deploy --config wrangler.staging.json`. Staging checks: unauthenticated 401, authenticated home/AR/games/about/tools/news/studio/account/preferences/booking/404, 12 catalog items, Games pack open, guest Studio denial. Local `BASE_URL=http://127.0.0.1:8820 node tests/games.mjs` passed after rebuild.
 
 Remaining owner actions: refresh Wrangler login for R2, Google OAuth client and owner subject, Cal.com pilot, social URL confirmation, hello@ mailbox proof, RSS/Telegram/mail DNS, Safari/VoiceOver/device review, and approval before any public domain launch. Rollback: delete Worker `samsherif-staging` and D1 `samsherif-staging`; keep `main` unchanged.
+
+## 2026-12-19 • Cursor preview/code-games • Bind staging R2 and enable Google owner login
+
+Created dedicated Google Cloud project `samsherif-website` and left unrelated projects unchanged. Created private R2 bucket `samsherif-staging` and bound it to Worker `samsherif-staging`. Enabled Google OAuth on the private staging origin only. Secrets stay in Worker secrets and ignored local files. Public domain, DNS and production were not changed.
+
+Owner Google login succeeded. The first session was a member, then the verified Google subject was granted the single owner role. Studio opened for that owner. A WebP cover uploaded to R2, a staging draft was published, the public tool page and media bytes were served, then the test item was hidden. Guest `/api/me` and Studio stayed denied. A second Google account is still needed to verify a separate member session.
+
+Commands: `npx wrangler r2 bucket create samsherif-staging`, `npx wrangler secret put` for auth secrets, `npx wrangler deploy --config wrangler.staging.json`. Staging URL remains https://samsherif-staging.me-dxb-ae.workers.dev behind the staging lock.
+
+Remaining owner actions: second Google account for member-login proof, Cal.com pilot, social URL confirmation, hello@ mailbox proof, RSS/Telegram/mail DNS, Safari/VoiceOver/device review, and approval before any public domain launch. Rollback: disable AUTH_ENABLED, remove the staging R2 binding, and keep `main` unchanged.
+
+## 2026-12-19 • Cursor preview/code-games • Add privacy page and prepare isolated production hosting
+
+Added bilingual `/privacy` and `/ar/privacy`, footer links, and sitemap entries. Created isolated production D1 `samsherif-production` (`37bd65ab-5a94-4537-a9ae-6be04edadfba`) and R2 bucket `samsherif-production`, applied migrations, and seeded the 12 approved public records. Deployed locked Worker `samsherif-production` to https://samsherif-production.me-dxb-ae.workers.dev. Auth, booking, mail, feeds and imports stay off on production. Staging remains private.
+
+`samsherif.com` is registered at Cloudflare and delegated to Cloudflare nameservers, but the zone is not in the currently logged-in Cloudflare account. This account currently sees antriv.com, feedbackuae.app, fraxcon.com and samn8n.xyz only. No DNS or custom-domain change was made. Public launch stays blocked until the zone is available here.
+
+Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm run build`, `npx wrangler d1 create samsherif-production`, `npx wrangler r2 bucket create samsherif-production`, production migrations and seed, `npx wrangler deploy --config wrangler.staging.json`, `npx wrangler deploy --config wrangler.production.json`. Checks: staging and production privacy EN/AR 200, production unauthenticated 401, production home/about/games/news 200, 12 catalog items.
+
+Remaining owner actions: add `samsherif.com` to this Cloudflare account, add the production Google callback after the domain is attached, second Google account for member-login proof, Cal.com/mail/social/news decisions, Safari/VoiceOver review, and final approval before removing the production lock. Rollback: keep the production Worker locked and leave DNS unchanged.
+
+## 2026-12-19 • Cursor preview/code-games • Platform V7 local implementation
+
+Implemented V7-00 through V7-12 on the existing local tree without resetting to the planning branch. Added migration `0011_v7`, 200 original bilingual questions, server-scored playground sessions, empty real leaderboard, agent draft API, honest academy/reels/club/connect pages, search titles, and recovery coverage. Hosted Workers stay fail-closed unless flags are set. No push, DNS, mail send, paid service or public deploy.
+
+Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `node scripts/validate-brand-assets.mjs`, `PORT=8820 npm run test:browser`, `npm run rehearse`, local `/api/v1/games/bank` count 200, guest Arabic session without answer keys. Browser: EN/AR games, reels, academy, news, connect at 390/768/1440. LCP local cold runs stayed near 0.75–0.78s. `npm audit` reported existing high findings in `zod` and `source-map-js`; no force upgrade.
+
+Blocked: second Google member account, Cal.com live slots, approved RSS sources, mail DNS, Safari/VoiceOver, staging/production update, `samsherif.com` zone on this Cloudflare account. Rollback: revert the V7 commit and restore the pre-0011 local D1 snapshot if needed. Next: wait for owner approval before any hosted update.

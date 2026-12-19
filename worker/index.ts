@@ -3,6 +3,7 @@ import { authorize } from '../lib/auth/provider'
 import { scheduledNews } from '../lib/integrations/news'
 import { privateRoute } from '../lib/private'
 import { publicRoute } from '../lib/content/routes'
+import { v1Route } from '../lib/v1'
 import handler from 'vinext/server/fetch-handler'
 import { runWithConnectorBinding } from '../lib/connector-context'
 import type { ConnectorBinding } from '../lib/connector-contract.mjs'
@@ -17,14 +18,13 @@ const worker = {
     ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>,
   ) {
     const area = new URL(request.url).pathname.match(/^\/(?:ar\/)?(academy|store)\/?$/)?.[1]
-    if (area) {
+    if (area === 'store') {
       const settings = env as Cloudflare.Env & { ACADEMY_ENABLED?: string; STORE_ENABLED?: string }
-      if (
-        (area === 'academy' ? settings.ACADEMY_ENABLED : settings.STORE_ENABLED) !== 'true' ||
-        !(await authorize(request, env).catch(() => null))
-      )
+      if (settings.STORE_ENABLED !== 'true' || !(await authorize(request, env).catch(() => null)))
         return new Response(null, { status: 404, headers: { 'Cache-Control': 'private,no-store' } })
     }
+    const platform = v1Route(request, env)
+    if (platform) return platform
     const restricted = privateRoute(request, env)
     if (restricted) return restricted
     if (request.method === 'GET' || request.method === 'HEAD') {

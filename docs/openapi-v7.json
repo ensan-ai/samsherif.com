@@ -1,0 +1,30 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "SAM Platform V7", "version": "7.0.0" },
+  "paths": {
+    "/api/v1/games/sessions": {
+      "post": {
+        "summary": "Start a guest or member challenge",
+        "responses": { "200": { "description": "Session with the first public question only" } }
+      }
+    },
+    "/api/v1/games/sessions/{id}/answers": {
+      "post": {
+        "summary": "Submit one option; answers stay on the server",
+        "responses": { "200": { "description": "Correctness, explanation and optional XP" } }
+      }
+    },
+    "/api/v1/games/leaderboard": {
+      "get": { "summary": "Public opted-in ranks only", "responses": { "200": { "description": "Top page" } } }
+    },
+    "/api/v1/agent/drafts": {
+      "post": {
+        "summary": "Create a private draft with a scoped bearer token",
+        "responses": { "201": { "description": "Draft id; not public" } }
+      }
+    },
+    "/api/v1/academy/courses": {
+      "get": { "summary": "Honest academy catalog", "responses": { "200": { "description": "Published or fixture courses" } } }
+    }
+  }
+}

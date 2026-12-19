@@ -7,6 +7,22 @@ export async function publicRoute(db: D1Database, url: URL) {
     Response.json(value, { status, headers: { 'Cache-Control': 'no-store', ...headers } })
   const redirect = (to: string) => new Response(null, { status: 301, headers: { Location: to } })
   if (path === '/ar') return redirect('/ar/')
+  const short = path.match(/^\/(ar\/)?r\/([a-z0-9-]+)$/)
+  if (short) {
+    const locale = short[1] ? 'ar' : 'en'
+    const row = await db
+      .prepare(
+        "SELECT t.path FROM routes r JOIN content c ON c.id=r.content_id JOIN routes t ON t.content_id=c.id AND t.locale=? AND t.mode='canonical' WHERE r.path=? AND c.state='public'",
+      )
+      .bind(locale, (locale === 'ar' ? '/ar' : '') + '/reels/' + short[2])
+      .first<string>('path')
+    if (!row) return new Response(null, { status: 404 })
+    const next = new URL(row, url.origin)
+    for (const [key, value] of url.searchParams)
+      if (['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].includes(key) && value.length < 80)
+        next.searchParams.set(key, value)
+    return redirect(next.pathname + next.search)
+  }
   if (path === '/sitemap.xml') {
     const { results } = await db
       .prepare("SELECT path FROM routes JOIN published ON id=content_id WHERE mode='canonical'")
@@ -22,6 +38,10 @@ export async function publicRoute(db: D1Database, url: URL) {
       'reels',
       'work-with-me',
       'games',
+      'privacy',
+      'academy',
+      'community',
+      'connect',
     ].flatMap((x) => ['/' + x, '/ar/' + x])
     return new Response(
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
@@ -45,12 +65,26 @@ export async function publicRoute(db: D1Database, url: URL) {
       return json(
         {
           epoch,
-          items: list.map((x) => ({
-            id: x.id,
-            title: lang === 'ar' ? x.ar : x.title,
-            summary: lang === 'ar' ? x.arDesc : x.desc,
-            kind: x.kind,
-          })),
+          items: [
+            ...list.map((x) => ({
+              id: x.id,
+              title: lang === 'ar' ? x.ar : x.title,
+              summary: lang === 'ar' ? x.arDesc : x.desc,
+              kind: x.kind,
+            })),
+            {
+              id: 'games',
+              title: lang === 'ar' ? 'ساحة التحدي' : 'The Playground',
+              summary: lang === 'ar' ? 'أسئلة ذكاء اصطناعي وألعاب كود' : 'AI questions and code games',
+              kind: 'games',
+            },
+            {
+              id: 'academy',
+              title: lang === 'ar' ? 'المعمل' : 'The Lab',
+              summary: lang === 'ar' ? 'مسارات تعلم مخطط لها' : 'Planned learning paths',
+              kind: 'academy',
+            },
+          ],
         },
         200,
         { ETag: '"' + lang + epoch + '"' },

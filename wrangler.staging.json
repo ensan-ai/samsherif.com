@@ -15,8 +15,15 @@
       "database_id": "55eff404-cfd2-448d-b5fd-938cb06ecf04"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "samsherif-staging"
+    }
+  ],
   "vars": {
-    "AUTH_ENABLED": "false",
+    "AUTH_ENABLED": "true",
+    "AUTH_ORIGIN": "https://samsherif-staging.me-dxb-ae.workers.dev",
     "BOOKING_ENABLED": "false",
     "AUTO_LIVE_ENABLED": "false",
     "IMPORT_ENABLED": "false",
