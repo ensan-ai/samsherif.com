@@ -124,6 +124,7 @@ export default function Studio() {
       </form>
       {queue.owner && (
         <>
+          <Health />
           <Moderation />
           <Campaigns />
         </>
@@ -458,6 +459,58 @@ function Campaigns() {
           )}
         </article>
       ))}
+    </details>
+  )
+}
+function Health() {
+  const [status, set] = useState<{
+    counts: Record<string, number>
+    history: { at: number; action: string }[]
+    seo: { slug: string; missing_en: number; missing_ar: number; missing_image: number }[]
+  }>()
+  return (
+    <details
+      onToggle={(e) => {
+        if (e.currentTarget.open)
+          api<NonNullable<typeof status>>('studio/health')
+            .then(set)
+            .catch(() => set(undefined))
+      }}
+    >
+      <summary>Operations and SEO</summary>
+      {!status ? (
+        <p>Waiting for health data</p>
+      ) : (
+        <>
+          <dl>
+            {Object.entries(status.counts).map(([key, value]) => (
+              <div key={key}>
+                <dt>{key.replaceAll('_', ' ')}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3>Recent actions</h3>
+          {status.history.map((x, i) => (
+            <p key={i}>
+              {new Date(x.at * 1000).toISOString()} · {x.action}
+            </p>
+          ))}
+          <h3>Publication checks</h3>
+          {status.seo.map((x) => (
+            <p key={x.slug}>
+              {x.slug} ·{' '}
+              {[
+                x.missing_en ? 'English' : '',
+                x.missing_ar ? 'Arabic' : '',
+                x.missing_image ? 'image' : '',
+              ]
+                .filter(Boolean)
+                .join(', ') || 'Ready'}
+            </p>
+          ))}
+        </>
+      )}
     </details>
   )
 }

@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "test": "node scripts/check.mjs",
     "test:browser": "node scripts/check.mjs --browser",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "rehearse": "node --import tsx scripts/recovery.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

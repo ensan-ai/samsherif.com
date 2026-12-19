@@ -1,3 +1,4 @@
+import { health } from './operations'
 import { upload } from './content/media'
 import { preview } from './preview'
 import { campaigns } from './integrations/campaigns'
@@ -51,6 +52,7 @@ export function privateRoute(req: Request, env: Config) {
     if (action[path] && req.method === 'POST')
       return reply(await consent(db, action[path], await body(req)))
     const actor = await authorize(req, env)
+    if (path === '/api/studio/health' && req.method === 'GET') return health(db, actor)
     if (path === '/api/studio/media') return upload(req, db, env.BUCKET!, actor)
     if (path.startsWith('/api/academy') || path.startsWith('/api/store')) return preview(req, env, actor)
     if (path.startsWith('/api/studio/campaigns')) return campaigns(db, req, actor)

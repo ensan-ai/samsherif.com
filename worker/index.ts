@@ -1,3 +1,4 @@
+import { drain } from '../lib/operations'
 import { authorize } from '../lib/auth/provider'
 import { scheduledNews } from '../lib/integrations/news'
 import { privateRoute } from '../lib/private'
@@ -8,7 +9,7 @@ import type { ConnectorBinding } from '../lib/connector-contract.mjs'
 
 const worker = {
   scheduled(_: ScheduledController, env: Cloudflare.Env, ctx: ExecutionContext) {
-    ctx.waitUntil(scheduledNews(env))
+    ctx.waitUntil(Promise.all([scheduledNews(env), drain(env.DB!)]))
   },
   async fetch(
     request: Request,
@@ -76,4 +77,31 @@ const worker = {
   },
 }
 
-export default worker
+const service = {
+  scheduled: worker.scheduled,
+  async fetch(...args: Parameters<typeof worker.fetch>) {
+    const start = Date.now()
+    const requestId = crypto.randomUUID()
+    try {
+      const response = await worker.fetch(...args)
+      const result = new Response(response.body, response)
+      result.headers.set('X-Content-Type-Options', 'nosniff')
+      result.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+      result.headers.set(
+        'Content-Security-Policy',
+        "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; frame-src https://cal.com; form-action 'self' https://accounts.google.com",
+      )
+      result.headers.set('X-Request-ID', requestId)
+      if (result.status >= 500 || Date.now() - start > 2500)
+        console.warn(JSON.stringify({ requestId, status: result.status, ms: Date.now() - start }))
+      return result
+    } catch {
+      console.error(JSON.stringify({ requestId, status: 503 }))
+      return Response.json(
+        { error: 'unavailable', requestId },
+        { status: 503, headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
+  },
+}
+export default service
