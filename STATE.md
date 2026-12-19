@@ -46,3 +46,7 @@ Tested tree at f1e49d1e48628b0d0cd2ea10ff63283c53dd679d. Files via git show --st
 ## 2026-12-19 • Codex task/e07 • E07 add goal exploration and contextual calls to action
 
 Tested tree at f2cbcfef5cbe8249f795daeb07c7444540ada523. Files via git show --stat f2cbcfe. node_modules/.bin/tsc --noEmit, npm run build, PORT=8795 node tests/home.mjs and node tests/browser.mjs E07 passed. Touch EN/AR, 39 logos, video pause, 30 screenshots. Goal defaults assigned to existing fixtures. Booking CTA is fallback only. Next e08. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e07 • E07 retain touch regression harness
+
+Tested tree at 44bb3f98e4d311602d53c9279d2351f64553275d. Files via git show --stat 44bb3f9. Included the previously run tests/home.mjs from the E07 source verification. Next E08. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
