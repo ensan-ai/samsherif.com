@@ -24,7 +24,7 @@ export async function account(db:D1Database,req:Request,user:Actor){
   return reply({saves:await saves()})
  }
  if(req.method==='POST'&&input?.confirm===true&&user.recent){
-  if(path==='/api/me/export')return reply({profile:await profile(),saves:await saves()})
+  if(path==='/api/me/export')return reply({profile:await profile(),saves:await saves(),reactions:(await q('SELECT content_id,kind FROM reactions WHERE member_id=?').all()).results,submissions:(await q('SELECT body,url,state FROM submissions WHERE author_id=?').all()).results})
   if(path==='/api/me/delete-request'&&user.role==='member'){
    await db.batch([q("UPDATE members SET status='deletion_requested' WHERE id=?"),q('DELETE FROM auth_session WHERE userId=?')])
    return reply({pending:true},202)

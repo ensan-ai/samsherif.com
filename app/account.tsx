@@ -19,7 +19,7 @@ export default function Account({ar}:{ar:boolean}){
   if(new URL(result.url).origin!=='https://accounts.google.com')throw Error()
   location.assign(result.url)
  })}>{t('Continue with Google','الدخول بحساب جوجل')}</button>:<>
- <strong>{me.alias}</strong>
+ <Profile me={me} ar={ar} run={run}/>
  {me.role!=='member'&&<a href="/studio">Studio</a>}
  <button onClick={()=>run(()=>api('me/saves/merge','POST',{confirm:true,ids:JSON.parse(localStorage.saves||'[]')}))}>{t('Add device bookmarks to account','ضم محفوظات الجهاز للحساب')}</button>
  {me.saves.map((id:string)=><a key={id} href={(ar?'/ar':'')+'/?item='+encodeURIComponent(id)}>{id}</a>)}
@@ -33,4 +33,29 @@ export default function Account({ar}:{ar:boolean}){
  <button onClick={()=>run(async()=>{await api('auth/sign-out','POST',{});set(null);location.replace(ar?'/ar/':'/')})}>{t('Sign out','خروج')}</button>
  </>}
  <p role="status">{message}</p></div>
+}
+
+function Profile({me,ar,run}:{me:any,ar:boolean,run:(fn:()=>Promise<unknown>)=>void}){
+ const [avatars,set]=useState<any[]>([])
+ const [failed,fail]=useState(false)
+ useEffect(()=>{api('avatars').then(set).catch(()=>set([]))},[])
+ const current=avatars.find(x=>x.id===me.avatar_id)
+ const patch=(data:any)=>run(()=>api('me/profile','PATCH',data))
+ return <><div>{current&&!failed?<img width="48" height="48" alt={current.label[ar?'ar':'en']} src={current.src} onError={()=>fail(true)}/>:<span aria-hidden>◯</span>} {me.alias}</div>
+ <label>{ar?'الاسم العام':'Public alias'}<input defaultValue={me.alias} maxLength={40} onBlur={e=>{if(e.target.value!==me.alias)patch({alias:e.target.value})}}/></label>
+ <details><summary>{ar?'اختر صورتك':'Choose avatar'}</summary>
+ <div className="avatars">{avatars.map(x=><button key={x.id} aria-pressed={x.id===me.avatar_id} onClick={()=>{fail(false);patch({avatar_id:x.id})}}><img src={x.src} alt={x.label[ar?'ar':'en']} width="72" height="72"/></button>)}</div></details></>
+}
+export function Community({id,ar}:{id:string,ar:boolean}){
+ const [rows,set]=useState<any[]>([]),[message,status]=useState('')
+ useEffect(()=>{api('submissions?target='+id).then(set).catch(()=>set([]))},[id])
+ function act(path:string,method:string,data:any){
+  api(path,method,data).then(x=>status(x.state?(ar?'بانتظار المراجعة':'Pending review'):(ar?'تم':'Saved'))).catch(()=>status(ar?'سجّل الدخول وتحقق من البيانات':'Sign in and check the details'))
+ }
+ return <section><div className="actions">
+ {['like','useful','inspiring','remove'].map((kind,i)=><button key={kind} onClick={()=>act('me/reactions/'+id,i===3?'DELETE':'PUT',{kind})}>{ar?['إعجاب','مفيد','ملهم','إزالة'][i]:kind}</button>)}
+ <button onClick={()=>act('me/saves/'+id,'PUT',{})}>{ar?'حفظ في الحساب':'Save to account'}</button></div>
+ <form onSubmit={e=>{e.preventDefault();act('submissions','POST',{target:id,kind:'experience',body:new FormData(e.currentTarget).get('body')})}}>
+ <label>{ar?'تجربتك':'Your experience'}<textarea name="body" required minLength={3} maxLength={1500}/></label><button>{ar?'إرسال للمراجعة':'Submit for review'}</button></form><p role="status">{message}</p>
+ {rows.map(x=><p key={x.id}>{x.alias} · {x.body} <button onClick={()=>{const reason=prompt(ar?'سبب البلاغ':'Report reason');if(reason)act('submissions/'+x.id+'/reports','POST',{reason})}}>{ar?'إبلاغ':'Report'}</button></p>)}</section>
 }

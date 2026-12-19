@@ -29,7 +29,7 @@ export default function Studio(){
  }
  function update(value:any){mark(true);edit(value)}
  if(!queue)return <main role="status">{message||'…'}</main>
- return <main className="studio" dir="ltr"><h1>Studio</h1>
+ return <main className="studio" dir="ltr"><h1>Studio</h1>{queue.owner&&<Moderation/>}
  <div className="editor"><div><label>Content<select value={id} disabled={busy} onChange={e=>{if(!dirty||confirm('Discard unsaved changes?'))select(queue,e.target.value)}}>
  <option value="">New draft</option>{queue.owner&&<option value="layout">Appearance</option>}
  {queue.items.map((x:any)=><option key={x.id} value={x.id}>{x.state} · {JSON.parse(x.payload_json).slug}</option>)}</select></label>
@@ -46,4 +46,10 @@ export default function Studio(){
  <label>Hidden logo IDs<input value={data.band.hidden.join(',')} onChange={e=>update({...data,band:{...data.band,hidden:e.target.value?e.target.value.split(','):[]}})}/></label></>}
  <div className="actions"><button onClick={()=>act('save')}>Save draft</button>
  {id&&queue.owner&&(layout?['publish']:['publish','hide','restore']).map(x=><button key={x} disabled={dirty} onClick={()=>act(x)}>{x}</button>)}</div></fieldset></div></main>
+}
+function Moderation(){
+ const [items,set]=useState<any[]>([])
+ const refresh=()=>api('studio/submissions').then(set).catch(()=>set([]))
+ useEffect(()=>{refresh()},[])
+ return <details><summary>Community review</summary>{items.map(x=><article key={x.id}><p>{x.body}</p><small>{x.state} · {x.reports} reports</small><div className="actions">{['accepted','rejected','hidden'].map(state=><button key={state} onClick={()=>api('studio/submissions/'+x.id+'/review','POST',{state}).then(refresh)}>{state}</button>)}</div></article>)}</details>
 }

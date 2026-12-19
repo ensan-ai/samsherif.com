@@ -36,6 +36,13 @@
       "when": 1797675178303,
       "tag": "0004_appearance",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797675270666,
+      "tag": "0005_community",
+      "breakpoints": true
     }
   ]
 }

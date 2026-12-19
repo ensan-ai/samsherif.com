@@ -1,3 +1,4 @@
+import {community} from './community'
 import {studio} from './content/studio'
 import {authorize,provider,type Config} from './auth/provider'
 import {guarded,protect,reply} from './auth/gateway'
@@ -18,8 +19,10 @@ export function privateRoute(req:Request,env:Config){
    if(!['/api/auth/sign-in/social','/api/auth/callback/google','/api/auth/sign-out','/api/auth/get-session'].includes(path))return reply({},404)
    return auth.handler(req)
   }
+  if(path==='/api/submissions'&&req.method==='GET')return community(db,req)
   await protect(req,db)
   const actor=await authorize(req,env)
+  if(path.includes('/submissions')||path.includes('/reactions/'))return community(db,req,actor)
   if(path.startsWith('/api/studio/'))return studio(db,req,actor)
   return account(db,req,actor)
  })
