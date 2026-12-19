@@ -50,3 +50,7 @@ Tested tree at f2cbcfef5cbe8249f795daeb07c7444540ada523. Files via git show --st
 ## 2026-12-19 • Codex task/e07 • E07 retain touch regression harness
 
 Tested tree at 44bb3f98e4d311602d53c9279d2351f64553275d. Files via git show --stat 44bb3f9. Included the previously run tests/home.mjs from the E07 source verification. Next E08. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e08 • E08 search published locale index locally with Ask Sam
+
+Tested tree at d7e28221fb468d82e04204051231b674ac28e3a2. Files via git show --stat d7e2822. node --import tsx tests/search.mjs passed 27/27 answerable per locale and six empty cases. PORT=8797 node tests/privacy.mjs verified question absent from requests. npm run build and node_modules/.bin/tsc --noEmit passed. MiniSearch 7.2.0 MIT zero runtime deps, no install warnings, lazy chunk 18310 bytes. Broader real query evaluation pending. Next e12. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
