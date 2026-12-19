@@ -70,3 +70,7 @@ Tested tree at 00fe86f6292d8162fa3e506d869e960a41e257ac. Files via git show --st
 ## 2026-12-19 • Codex task/e10 • E10 deduplicate scoped Telegram and manual URL drafts
 
 Tested tree at 273a7dbd257aa3efbb2fc056df8f229e36752a6c. Files via git show --stat 273a7db. node --import tsx scripts/local-db.mjs and tests/imports.mjs passed. npm run build and node_modules/.bin/tsc --noEmit passed. GET webhook 405. Metadata egress and live bot callbacks disabled pending authorized resources. Next e11. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e11 • E11 stage bounded feed pulls and expose reviewed news only
+
+Tested tree at 41710ffb93d18cafb4f7009edc388c0d38190d87. Files via git show --stat 41710ff. node --import tsx tests/news.mjs passed. Original date, duplicate URLs, same title review, timeout, DTD rejection, expiry. npm run build and node_modules/.bin/tsc --noEmit passed, server directory 1.8 MiB. Local GET /api/news empty as expected. Source list and cron pending. Next e02. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
