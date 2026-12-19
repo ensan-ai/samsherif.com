@@ -74,3 +74,7 @@ Tested tree at 273a7dbd257aa3efbb2fc056df8f229e36752a6c. Files via git show --st
 ## 2026-12-19 • Codex task/e11 • E11 stage bounded feed pulls and expose reviewed news only
 
 Tested tree at 41710ffb93d18cafb4f7009edc388c0d38190d87. Files via git show --stat 41710ff. node --import tsx tests/news.mjs passed. Original date, duplicate URLs, same title review, timeout, DTD rejection, expiry. npm run build and node_modules/.bin/tsc --noEmit passed, server directory 1.8 MiB. Local GET /api/news empty as expected. Source list and cron pending. Next e02. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e02 • E02 gate Cal embed and preserve direct contact fallback
+
+Tested tree at 5b3199abb66bff907c280d47ddcbdff4ef348396. Files via git show --stat 5b3199a. node tests/booking.mjs simulated Jan 8 2027 12Z as 16 Dubai and 14 Cairo, one accepted and one conflict, reschedule and cancel. PORT=8804 node tests/home.mjs passed, npm run build and node_modules/.bin/tsc --noEmit passed. No provider proof or test inbox, pilot pending. Next e03. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
