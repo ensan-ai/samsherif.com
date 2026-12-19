@@ -122,3 +122,7 @@ Current status is local integration, blocked for public launch. Next authorized 
 ## 2026-12-19 • Codex preview/photo-placement • Correct Sam portrait placements and use relaxed studio expression
 
 Tested tree at 797afc23168ce656faa076882e7079d2e9879c76. Files via git show --stat 797afc2. npm run typecheck, npm run build, node scripts/validate-brand-assets.mjs, node .git/photos.cjs on port 8816 passed. 40 EN/AR responsive image checks covering spotlight, About, detail and Ask Sam. Original photos unchanged. Next standalone Games. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex preview/code-games • Add bilingual coding games with foil packs and animated ranks
+
+Tested tree at e8b135d6286dadf74cafc56b9f59819e77e41ee4. Files via git show --stat e8b135d. Typecheck, build and Chromium games checks passed in both languages including replay, downloads and saved progression. ESLint 13 native image warnings. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
