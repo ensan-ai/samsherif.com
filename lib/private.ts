@@ -1,3 +1,4 @@
+import { mailAdapter } from './integrations/transactional'
 import { health } from './operations'
 import { upload } from './content/media'
 import { preview } from './preview'
@@ -42,6 +43,9 @@ export function privateRoute(req: Request, env: Config) {
       return auth.handler(req)
     }
     if (path === '/api/submissions' && req.method === 'GET') return community(db, req)
+    const config = env as Parameters<typeof mailAdapter>[0]
+    if (path === '/api/newsletter' && req.method === 'GET')
+      return reply({ enabled: Boolean(mailAdapter(config, 'en')) })
     await protect(req, db)
     const action: Record<string, string> = {
       '/api/newsletter': 'request',
@@ -49,8 +53,10 @@ export function privateRoute(req: Request, env: Config) {
       '/api/newsletter/unsubscribe': 'unsubscribe',
       '/api/preferences': 'manage',
     }
-    if (action[path] && req.method === 'POST')
-      return reply(await consent(db, action[path], await body(req)))
+    if (action[path] && req.method === 'POST') {
+      const fields = await body(req)
+      return reply(await consent(db, action[path], fields, mailAdapter(config, fields.locale)))
+    }
     const actor = await authorize(req, env)
     if (path === '/api/studio/health' && req.method === 'GET') return health(db, actor)
     if (path === '/api/studio/media') return upload(req, db, env.BUCKET!, actor)

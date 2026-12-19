@@ -470,6 +470,7 @@ export default function Site({
           {newsList()}
           <section className="row">
             <Booking ar={ar} link={initial.calendar} />
+            <Newsletter ar={ar} compact />
           </section>
         </div>
       ) : page === 'studio' ? (

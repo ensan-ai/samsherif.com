@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 const browser = process.argv.includes('--browser')
 const suites = browser
-  ? ['browser', 'routes', 'privacy', 'home', 'private-ui', 'quality']
+  ? ['browser', 'routes', 'privacy', 'home', 'private-ui', 'newsletter-ui', 'quality']
   : [
       'storage',
       'operations',
