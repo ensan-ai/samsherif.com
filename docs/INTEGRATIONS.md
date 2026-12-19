@@ -33,3 +33,7 @@ Prepare optional links rather than a hard-coded list. Sam confirmed the common h
 ## Environment and flags
 
 Use ignored local variables and Worker bindings in each environment. Document required variable names when adapter versions are pinned. Proposed flags AUTH_ENABLED, BOOKING_ENABLED, AUTO_LIVE_ENABLED, IMPORT_ENABLED, FEEDS_ENABLED, MAIL_SEND_ENABLED, STORE_ENABLED, ACADEMY_ENABLED. Default external writes and live mail/checkout false; allow local mocks. Flag enforcement on server, never only hidden UI. Preview is private. Record actual quota, provider/date, failure fallback and test evidence in STATE. No paid plan or usage billing automatically enabled.
+
+## E12 configuration
+
+Better Auth 1.7.31 MIT, 20 additional packages via npm with scripts disabled. D1 migration 0003 uses the generated auth tables and separate member grants. Only enable on a private HTTPS origin with AUTH_ENABLED=true, AUTH_ORIGIN (exact origin), AUTH_SECRET (random secret at least 32 characters), GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Worker secrets. Use /api/auth/callback/google on the same origin. Verify Google account subject out of band before granting the single owner in a separate authorized operation. No role is inferred from email. Sign-in, callback, session and sign-out are the only exposed library paths. Exercise revocation before opening preview. The email/password fixture lives exclusively in tests/access.mjs. Pending deletion disables the profile and revokes sessions. No automatic erasure or newsletter cancellation.

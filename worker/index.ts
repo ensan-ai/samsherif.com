@@ -1,3 +1,4 @@
+import {privateRoute} from "../lib/private";
 import {publicRoute} from "../lib/content/routes";
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
@@ -5,6 +6,8 @@ import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
   async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    const restricted=privateRoute(request,env);
+    if(restricted)return restricted;
     if (request.method === "GET" || request.method === "HEAD") {
       const response = await publicRoute(env.DB!, new URL(request.url));
       if (response) return response;
@@ -35,6 +38,7 @@ const worker = {
       request=new Request(url,request)
     }
     const response=await runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx))
+    if(/^\/(ar\/)?(account|studio|preferences|academy|store)$/.test(url.pathname)){response.headers.set("Cache-Control","private,no-store");response.headers.set("X-Robots-Tag","noindex")}
     if(ar&&response.headers.get('content-type')?.includes('text/html')){
       return new HTMLRewriter().on('html',{element(el){el.setAttribute('lang','ar').setAttribute('dir','rtl')}}).transform(response)
     }
