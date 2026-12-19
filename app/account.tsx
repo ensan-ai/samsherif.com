@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
-export async function api(path:string,method='GET',data?:unknown){
- const response=await fetch('/api/'+path,{method,cache:'no-store',headers:{'Content-Type':'application/json','x-sam-action':'edit'},body:JSON.stringify(data)})
+export async function api(path:string,method='GET',data?:unknown,version?:number){
+ const response=await fetch('/api/'+path,{method,cache:'no-store',headers:{...(version===undefined?{}:{'If-Match':String(version)}),'Content-Type':'application/json','x-sam-action':'edit'},body:JSON.stringify(data)})
  if(!response.ok)throw Error(String(response.status))
  return await response.json() as any
 }

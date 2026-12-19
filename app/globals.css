@@ -58,3 +58,4 @@ a.primary{display:inline-flex;align-items:center}
 :focus-visible{outline:2px solid #ffbd77;outline-offset:3px}
 @media(max-width:600px){.goals .actions>*{padding-inline:14px}.goals .actions{gap:8px}}
 .results a{display:block;padding:1rem;border-bottom:1px solid #fff2}
+.studio fieldset,.studio select{min-width:0;max-width:100%}.studio fieldset{padding:1rem;border:1px solid #ffffff30;border-radius:1rem}.studio label{display:block;margin-block:1rem}.studio input:not([type=checkbox]),.studio textarea,.studio select{display:block;width:100%;background:#171517;color:inherit;padding:.65rem;border:1px solid #ffffff35;border-radius:.5rem}.studio textarea{min-height:8rem}

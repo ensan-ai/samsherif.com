@@ -1,28 +1,49 @@
 'use client'
-import {useState,useEffect} from 'react'
-import {brands,defaultBand} from './brands'
-import {send} from './site'
-export default function Studio({initial}:any){
-const [d,D]=useState(initial.data),[idx,I]=useState(0),[rev,R]=useState(initial.rev),[message,M]=useState(''),[busy,B]=useState(false),[dirty,U]=useState(false)
-useEffect(()=>{function warn(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=''}if(dirty)window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty])
-const band:typeof defaultBand=d.band??defaultBand
-function setBand(change:Partial<typeof defaultBand>){update('band',{...band,...change},true)}
-let x=d.items[idx]
-function update(k:string,v:any,site=false){U(true);M('Unsaved changes');D((old:any)=>site?{...old,[k]:v}:{...old,items:old.items.map((a:any,i:number)=>i===idx?{...a,[k]:v}:a)})}
-function field(k:string,l:string,s=false,type='text'){let val=(s?d:x)[k]
-return <label key={k}>{l}{type==='area'?<textarea value={val} onChange={e=>update(k,e.target.value,s)}/>:type==='check'?<input type="checkbox" checked={val} onChange={e=>update(k,e.target.checked,s)}/>:<input type={type} value={val} min="0" onChange={e=>update(k,type==='number'?Number(e.target.value):e.target.value,s)}/>}</label>}
-function upload(k:string,s=false){return <label>Upload {k} · max 32 MB<input type="file" accept={k==='video'?'video/mp4,video/webm':'image/jpeg,image/webp,image/png,image/gif'} onChange={async e=>{let f=e.target.files?.[0];if(!f)return;B(true);M('Uploading…');try{if(f.size>32000000)throw Error();let res=await fetch('/api/media',{method:'POST',headers:{'x-sam-action':'edit','Content-Type':f.type},body:f});if(!res.ok)throw Error();update(k,(await res.json() as any).url,s)}catch{M('Upload failed. Check format and size.')}finally{B(false)}}}/></label>}
-function move(by:number){let items=[...d.items];items.splice(idx,1);items.splice(idx+by,0,x);update('items',items,true);I(idx+by)}
-return <main className="studio"><div className="bar"><h2>Studio</h2><span role="status">{message}</span><button disabled={busy||!dirty} className="primary" onClick={async()=>{B(true);try{const r=await send({data:d,rev});R(r.rev);M('Saved · version '+r.rev);U(false)}catch(e:any){M(e.message)}finally{B(false)}}}>Save changes</button></div>
-<fieldset disabled={busy}><details><summary>Homepage, video & brand</summary><div className="fields">{field('title','Name',true)}{field('accent','Accent',true,'color')}{field('role','Role',true)}{field('roleAr','Role · عربي',true)}{field('intro','Intro',true,'area')}{field('introAr','Intro · عربي',true,'area')}{field('contact','Work with me URL',true)}{field('instagram','Instagram profile',true)}{field('video','Video URL',true)}{upload('video',true)}{field('poster','Poster URL',true)}{upload('poster',true)}{field('auto','Auto-rotate slides',true,'check')}</div><h3>Homepage rows · hide or show in order</h3>{['tools','guides','projects'].map(k=><button key={k} className="active" onClick={()=>update('rows',d.rows.includes(k)?d.rows.filter((r:string)=>r!==k):[...d.rows,k],true)}>{d.rows.includes(k)?(d.rows.indexOf(k)+1)+' · Hide ':'Show '}{k}</button>)}</details>
-<details><summary>Logo strip · {Object.keys(brands).length-band.hidden.length} brands</summary>
-<div className="fields"><label>Show on Home and About<input type="checkbox" checked={band.visible} onChange={e=>setBand({visible:e.target.checked})}/></label>
-<label>Scroll speed · {band.speed} px/s<input type="range" min="15" max="100" value={band.speed} onChange={e=>setBand({speed:Number(e.target.value)})}/></label></div>
-<small>Choose at least six brands for continuous motion. Smaller selections stay still.</small>
-<div className="brandChooser">{Object.entries(brands).map(([id,name])=><label key={id}><input type="checkbox" checked={!band.hidden.includes(id)} onChange={e=>setBand({hidden:e.target.checked?band.hidden.filter(k=>k!==id):[...band.hidden,id]})}/><img width="20" height="20" src={'/brands/'+id+'.svg'} alt=""/>{name}</label>)}</div></details>
-<div className="editor"><aside><button className="primary" onClick={()=>{update('items',[{id:crypto.randomUUID(),title:'New item',ar:'',desc:'',arDesc:'',image:'',reel:'',url:'',prompt:'',kind:'tools',slide:0,draft:true},...d.items],true);I(0)}}>+ Add content</button>{d.items.map((it:any,i:number)=><button className={i===idx?'active':''} key={it.id} onClick={()=>I(i)}>{it.draft?'Draft · ':''}{it.title||'Untitled'}</button>)}</aside>
-{x&&<div><div className="fields"><label>Page<select value={x.kind} onChange={e=>update('kind',e.target.value)}>{['tools','guides','projects','news','about'].map(k=><option key={k}>{k}</option>)}</select></label>{field('slide','Slide order · 0 to hide',false,'number')}{field('title','Title')}{field('ar','العنوان')}{field('desc','Description',false,'area')}{field('arDesc','الوصف',false,'area')}{field('image','Cover URL')}{upload('image')}{field('url','Website URL (optional)')}{field('reel','Instagram reel URL (optional)')}{field('prompt','Prompt (optional)',false,'area')}{field('draft','Draft · hide from readers',false,'check')}</div>
-{x.image&&<img src={x.image} alt="Cover preview"/>}
-<div className="actions"><button disabled={idx===0} onClick={()=>move(-1)}>Move up</button><button disabled={idx===d.items.length-1} onClick={()=>move(1)}>Move down</button><button onClick={()=>{if(confirm('Remove '+x.title+'? Save to confirm the change.')){update('items',d.items.filter((a:any)=>a.id!==x.id),true);I(0)}}}>Remove</button></div>
-{initial.mail?<button disabled={dirty||x.draft} onClick={async()=>{if(!confirm('Send this update to all subscribers?'))return;B(true);try{let r=await send({action:'notify',id:x.id,rev});M(r.sent+' / '+r.total+' accepted')}catch(e:any){M(e.message)}finally{B(false)}}}>Email subscribers</button>:<small>Email delivery inactive · set RESEND_API_KEY and MAIL_FROM in hosting settings.</small>}</div>}</div></fieldset></main>
+import {useEffect,useState} from 'react'
+import {api} from './account'
+const blank={slug:'',en:{title:'',summary:''},ar:{title:'',summary:''},slide:0,tools:[],goals:[]}
+export default function Studio(){
+ const [queue,set]=useState<any>(),[id,choose]=useState(''),[kind,type]=useState('tool')
+ const [data,edit]=useState<any>(blank),[dirty,mark]=useState(false),[message,status]=useState(''),[busy,lock]=useState(false)
+ const layout=id==='layout'
+ const row=queue?.items.find((x:any)=>x.id===id)
+ const base=layout?queue.settings.seq:row?.version
+ function select(q:any,key:string){
+  const item=q.items.find((x:any)=>x.id===key)
+  edit(key==='layout'?JSON.parse(q.settings.draft_json):item?JSON.parse(item.payload_json):blank)
+  type(item?.kind||'tool');choose(key);mark(false)
+ }
+ useEffect(()=>{api('studio/content').then(set).catch(()=>status('Studio access required.'))},[])
+ useEffect(()=>{function warn(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=''}if(dirty)window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn)},[dirty])
+ async function act(action:string){
+  if(busy)return
+  lock(true);status('')
+  try{
+   const seq=action==='restore'?Number(prompt('Revision number')):undefined
+   const r=layout?await api('studio/layout/site','PUT',{data,publish:action==='publish'},base):
+     await api('studio/content'+(id?'/'+id:'')+(action==='save'?'':'/'+action),id&&action==='save'?'PATCH':'POST',{data,kind,seq},base)
+   const q=await api('studio/content')
+   set(q);select(q,r.id||id);status('Recorded version '+r.version)
+  }catch(e){status(String(e).includes('409')?'Conflict. Copy your changes and reload before editing.':'Action failed. Check the fields and permissions.')}
+  finally{lock(false)}
+ }
+ function update(value:any){mark(true);edit(value)}
+ if(!queue)return <main role="status">{message||'…'}</main>
+ return <main className="studio" dir="ltr"><h1>Studio</h1>
+ <div className="editor"><div><label>Content<select value={id} disabled={busy} onChange={e=>{if(!dirty||confirm('Discard unsaved changes?'))select(queue,e.target.value)}}>
+ <option value="">New draft</option>{queue.owner&&<option value="layout">Appearance</option>}
+ {queue.items.map((x:any)=><option key={x.id} value={x.id}>{x.state} · {JSON.parse(x.payload_json).slug}</option>)}</select></label>
+ <p>{row?.state} · v{base||0} {dirty?'· Unsaved':''}</p><p role="status">{message}</p></div>
+ <fieldset disabled={busy}><legend>{layout?'Layout':kind}</legend>
+ {!id&&<label>Type<select value={kind} onChange={e=>type(e.target.value)}>{['tool','guide','reel','resource','project','news','faq','service'].map(x=><option key={x}>{x}</option>)}</select></label>}
+ {!layout&&<>{['slug','url','reel','slide','prompt'].map(k=><label key={k}>{k}<input value={data[k]??''} onChange={e=>update({...data,[k]:k==='slide'?Number(e.target.value):e.target.value||undefined})}/></label>)}
+ {['en','ar'].map(l=><div key={l} dir={l==='ar'?'rtl':'ltr'}><label>{l} title<input value={data[l]?.title||''} onChange={e=>update({...data,[l]:{summary:'',...data[l],title:e.target.value}})}/></label><label>{l} summary<textarea value={data[l]?.summary||''} onChange={e=>update({...data,[l]:{title:'',...data[l],summary:e.target.value}})}/></label><h2>{data[l]?.title}</h2><p>{data[l]?.summary}</p></div>)}
+ {kind==='reel'&&queue.items.filter((x:any)=>x.kind==='tool'&&x.state==='public').map((x:any)=><label key={x.id}><input type="checkbox" checked={data.tools.includes(x.id)} onChange={e=>update({...data,tools:e.target.checked?[...data.tools,x.id]:data.tools.filter((i:string)=>i!==x.id)})}/>{JSON.parse(x.payload_json).slug}</label>)}</>}
+ {layout&&<><label>Accent<input type="color" value={data.accent} onChange={e=>update({...data,accent:e.target.value})}/></label>
+ <label>Slide seconds<input type="number" value={data.seconds} onChange={e=>update({...data,seconds:Number(e.target.value)})}/></label>
+ <label>Sections in order<input value={data.rows.join(',')} onChange={e=>update({...data,rows:e.target.value.split(',')})}/></label>
+ <label>Logo strip<input type="checkbox" checked={data.band.visible} onChange={e=>update({...data,band:{...data.band,visible:e.target.checked}})}/></label>
+ <label>Hidden logo IDs<input value={data.band.hidden.join(',')} onChange={e=>update({...data,band:{...data.band,hidden:e.target.value?e.target.value.split(','):[]}})}/></label></>}
+ <div className="actions"><button onClick={()=>act('save')}>Save draft</button>
+ {id&&queue.owner&&(layout?['publish']:['publish','hide','restore']).map(x=><button key={x} disabled={dirty} onClick={()=>act(x)}>{x}</button>)}</div></fieldset></div></main>
 }

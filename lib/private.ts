@@ -1,3 +1,4 @@
+import {studio} from './content/studio'
 import {authorize,provider,type Config} from './auth/provider'
 import {guarded,protect,reply} from './auth/gateway'
 import {account} from './auth/account'
@@ -19,6 +20,7 @@ export function privateRoute(req:Request,env:Config){
   }
   await protect(req,db)
   const actor=await authorize(req,env)
+  if(path.startsWith('/api/studio/'))return studio(db,req,actor)
   return account(db,req,actor)
  })
 }
