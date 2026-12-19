@@ -62,3 +62,7 @@ Tested tree at ca09a9364ecdd86063041db07859fdb62fb45b0e. Files via git show --st
 ## 2026-12-19 • Codex task/e09 • E09 guard Studio drafts and version appearance settings
 
 Tested tree at 42490b29988819bf5dbf24366de07baa95a295e3. Files via git show --stat 42490b2. node --import tsx scripts/local-db.mjs and tests/studio.mjs passed. npm run build and node_modules/.bin/tsc --noEmit passed. port 8799 unauthorized queue 401. Partial pending valid R2 uploads and private visual verification. Next e13. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e13 • E13 persist avatars and moderate community participation
+
+Tested tree at 00fe86f6292d8162fa3e506d869e960a41e257ac. Files via git show --stat 00fe86f. node --import tsx scripts/local-db.mjs and tests/community.mjs, npm run build and node_modules/.bin/tsc --noEmit passed. GET /tools/translate on port 8800 rendered form. Signed local fixture only, private UI pilot pending. Next e10. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
