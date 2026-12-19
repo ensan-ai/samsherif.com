@@ -52,3 +52,8 @@ html[lang="ar"] nav { font-weight: 600; }
 .detail{max-width:56rem;overflow-wrap:anywhere}
 .detail p,.detail pre{line-height:1.85;white-space:pre-wrap;margin-block:2rem}
 .detail img{width:min(100%,32rem);border-radius:1rem}
+.goals .actions{display:flex;flex-wrap:wrap;margin-block:1.2rem}
+.goals [aria-pressed=true]{background:var(--accent);color:#180e08}
+a.primary{display:inline-flex;align-items:center}
+:focus-visible{outline:2px solid #ffbd77;outline-offset:3px}
+@media(max-width:600px){.goals .actions>*{padding-inline:14px}.goals .actions{gap:8px}}
