@@ -1,6 +1,6 @@
 # Release candidate · 19 December 2026
 
-Local candidate on `preview/code-games`. This is not a public launch. Main, DNS, mail, booking, auth and paid services stay unchanged until Sam approves a specific release.
+Local candidate on `preview/code-games` at `32e40da`. This is not a public launch. Main, DNS, mail, booking, auth and paid services stay unchanged until Sam approves a specific release.
 
 ## What is ready locally
 

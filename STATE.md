@@ -139,7 +139,7 @@ Remaining limitations: rank sprites still show extraction fringe on Gold/Obsidia
 
 ## 2026-12-19 • Cursor preview/code-games • Finish Games localization and prepare a local release candidate
 
-Verified local candidate on preview/code-games from 41bd4d2. Files: app/games.tsx, app/globals.css, app/site.tsx, app/not-found.tsx, public/games/ranks.webp, tests/games.mjs, tests/privacy.mjs, scripts/check.mjs, .github/workflows/ci.yml, docs/RELEASE-CANDIDATE.md, STATE.md. Original source media outside the repo was not modified. Winner artwork file is unchanged; Arabic and English victory copy is overlaid in the UI.
+Verified local candidate on preview/code-games. Implementation commit 32e40da8c13357766d99ced6521b3ba0366f512e from 41bd4d2. Files: app/games.tsx, app/globals.css, app/site.tsx, app/not-found.tsx, public/games/ranks.webp, tests/games.mjs, tests/privacy.mjs, scripts/check.mjs, .github/workflows/ci.yml, docs/RELEASE-CANDIDATE.md, STATE.md. Original source media outside the repo was not modified. Winner artwork file is unchanged; Arabic and English victory copy is overlaid in the UI.
 
 Games now ignores unknown saved pack IDs, keeps replay XP unchanged, localizes the victory overlay, and uses a cleaned rank sprite. News has a heading and empty state. Header, slider, dialog and rail controls have Arabic accessible names. Missing routes use a bilingual 404. Guest Studio remains denied. Booking and newsletter stay on local fallbacks.
 
