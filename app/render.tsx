@@ -64,7 +64,16 @@ export async function generateMetadata(props: Props) {
         ...(!item || item.ar ? { ar: origin + '/ar' + path } : {}),
       },
     },
-    openGraph: { title, description, images: [origin + (item?.image || '/identity/glass-emblem.webp')] },
+    openGraph: {
+      title,
+      description,
+      images: [
+        origin +
+          (page === 'about' || (item?.id === 'sam' && item.image === '/f1.webp')
+            ? '/identity/studio-portrait.webp'
+            : item?.image || '/identity/glass-emblem.webp'),
+      ],
+    },
   }
 }
 export default async function Page(props: Props) {

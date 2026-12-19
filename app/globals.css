@@ -71,3 +71,14 @@ a.primary{display:inline-flex;align-items:center}
 .booking input,.booking select{display:block;color:inherit;background:#181516;border:1px solid #ffffff45;border-radius:.65rem;padding:12px;max-width:100%;min-height:44px}
 .booking label{min-width:0}
 .booking button:disabled{opacity:.7;cursor:not-allowed}
+
+.ask-title{display:flex;gap:1rem;align-items:center}
+.ask-title img{border-radius:16px;object-fit:cover}
+.film[data-intro=true]>img{object-position:72% 24%}
+.film[data-intro=true]>div:last-child{max-width:55%;text-align:start;margin-right:auto; margin-left:0}
+.film[data-intro=true]:after{background:linear-gradient(90deg,#0a080ad9,transparent 72%),linear-gradient(0deg,#100907b0,transparent 52%)}
+@media(max-width:680px){
+ .film[data-intro=true]>div:last-child{max-width:100%}
+ .film[data-intro=true]>img{object-position:74% top}
+ .film[data-intro=true]:after{background:linear-gradient(0deg,#100907 2%,#100907b8 34%,transparent 65%)}
+}

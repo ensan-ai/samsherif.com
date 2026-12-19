@@ -30,3 +30,7 @@ Compare old and new screenshots in E01 sizes. Header and favicon render crisp; n
 ### Ready-to-use avatar assets
 
 public/avatars/avatar-01.webp through avatar-12.webp are the initial generated original design set, sliced from one transparent reference sheet into individual 256x256 WebP images. public/avatars/catalog.json maps stable IDs, paths, bilingual labels and active flags. The images are editorial illustrations of fictional profiles, not real user identity photos. Keep the transparent padding. E13 implements assignment, picker, persistence, authorization and fallback. Avatar art can be refined later without changing IDs already assigned.
+
+## 19 December local photo correction
+
+The contextual About photo is studio-portrait.webp, the existing optimized match for about.png. Use it for the Sam detail, dialog and share image too. The first personal spotlight uses start-calm.webp, a hand-lowered, closed-mouth variation of the headphones photograph. The compact Ask Sam header uses podcast.webp. Keep the existing projects photo and orbit hero. These choices are under local review. No raw reference images belong in Git.

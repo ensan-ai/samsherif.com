@@ -40,7 +40,10 @@ export default function Ask({ ar }: { ar: boolean }) {
   const consultation = /استشار|حجز|احجز|consult|booking|book a call/i.test(query)
   return (
     <>
-      <h2>{ar ? 'اسأل سام' : 'Ask Sam'}</h2>
+      <h2 className="ask-title">
+        <img src="/identity/podcast.webp" width="64" height="80" alt="" />
+        {ar ? 'اسأل سام' : 'Ask Sam'}
+      </h2>
       <input
         autoFocus
         aria-label={ar ? 'اسأل سام' : 'Ask Sam'}

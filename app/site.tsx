@@ -209,7 +209,19 @@ export default function Site({
       </a>
     ))
   }
-  function cover(x: Item) {
+  function cover(x: Item, spotlight = false) {
+    if (x.id === 'sam' && x.image === '/f1.webp')
+      return (
+        <img
+          loading="lazy"
+          src={spotlight ? '/identity/start-calm.webp' : '/identity/studio-portrait.webp'}
+          alt={
+            spotlight
+              ? t('Sam Sherif wearing headphones', 'سام شريف بالسماعات')
+              : t('Sam Sherif in the studio', 'سام شريف في الاستوديو')
+          }
+        />
+      )
     return x.image ? (
       <img alt="" src={x.image} loading="lazy" className={x.id === 'translate' ? 'portrait' : ''} />
     ) : (
@@ -441,8 +453,13 @@ export default function Site({
                 </button>
               </div>
               <div className="stage">
-                <button key={slide.id} className="film" onClick={() => open(slide.id)}>
-                  {cover(slide)}
+                <button
+                  key={slide.id}
+                  className="film"
+                  data-intro={slide.id === 'sam' && slide.image === '/f1.webp'}
+                  onClick={() => open(slide.id)}
+                >
+                  {cover(slide, true)}
                   <div>
                     <b>{label(slide.kind)}</b>
                     <h2>{title(slide)}</h2>
@@ -456,7 +473,7 @@ export default function Site({
                       onClick={() => I(i)}
                       className={slide.id === x.id ? 'selected' : ''}
                     >
-                      <div>{cover(x)}</div>
+                      <div>{cover(x, true)}</div>
                       {title(x)}
                     </button>
                   ))}
@@ -503,13 +520,10 @@ export default function Site({
                   .map((x: Item) => (
                     <div className="bio" key={x.id}>
                       <img
-                        width="800"
-                        height="1000"
-                        src="/identity/about-sam.webp"
-                        alt={t(
-                          'Sam Sherif at the studio microphone',
-                          'سام شريف أمام ميكروفون الاستوديو',
-                        )}
+                        width="1440"
+                        height="810"
+                        src="/identity/studio-portrait.webp"
+                        alt={t('Sam Sherif in the studio', 'سام شريف في الاستوديو')}
                       />
                       <div>
                         <h2>{title(x)}</h2>
