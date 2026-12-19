@@ -57,3 +57,4 @@ html[lang="ar"] nav { font-weight: 600; }
 a.primary{display:inline-flex;align-items:center}
 :focus-visible{outline:2px solid #ffbd77;outline-offset:3px}
 @media(max-width:600px){.goals .actions>*{padding-inline:14px}.goals .actions{gap:8px}}
+.results a{display:block;padding:1rem;border-bottom:1px solid #fff2}
