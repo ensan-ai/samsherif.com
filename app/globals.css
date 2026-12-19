@@ -84,33 +84,70 @@ a.primary{display:inline-flex;align-items:center}
 }
 
 @media(max-width:1150px){header nav{display:none}header .mobile{display:flex}}
+.emptyNews{margin-top:18px;max-width:42rem;color:#cbb8ad}
 .games{text-align:center;padding:clamp(25px,5vh,56px) 0;width:min(94%,1050px)}
+.gamesTop{display:flex;align-items:center;justify-content:center;gap:14px;position:relative}
 .gamesBrand{font-size:12px;letter-spacing:.26em;color:var(--accent);font-weight:800}
+.muteBtn{position:absolute;inset-inline-end:0;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff24;background:#ffffff0a}
+.muteBtn[aria-pressed=true]{border-color:#ffb45788;color:#ffbe76;box-shadow:0 0 18px #ff8a2a33}
 .games h1{font-size:clamp(34px,5vw,68px);line-height:1.35;margin:8px auto}
-.games p{font-size:clamp(15px,1.5vw,19px)}
-.packs{margin:30px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#20212a;border-radius:24px;overflow:hidden;padding:14px 1.5% 26px}
-.packs button{display:flex;flex-direction:column;gap:4px;color:#ddd}
-.packs button:focus-visible{outline-offset:-3px}
+.games>p{font-size:clamp(15px,1.5vw,19px)}
+.packs{margin:34px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px;padding:8px 0 10px}
+.packs button{display:flex;flex-direction:column;align-items:stretch;gap:4px;color:#ddd;padding:8px 6px 4px;border-radius:22px;perspective:900px}
+.packs button:focus-visible{outline-offset:3px}
 .packs strong{font-size:clamp(18px,2vw,24px);color:white}
 .packs small,.gameGo{border-radius:40px;font-weight:700;background:white;color:#111;padding:10px 24px;margin-top:10px}
 .packs button:is(:hover,:focus-visible) small,.gameGo:hover{color:black;background:var(--accent)}
+.packs button.cleared small{background:#1b1614;color:#ffbe76;border:1px solid #ffb45755}
+.packTilt{position:relative;display:block;width:100%;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(0);transform-style:preserve-3d;transition:transform .18s ease-out;filter:drop-shadow(0 18px 22px #000a)}
+.packSheen{position:absolute;inset:0;border-radius:8px;pointer-events:none;background:radial-gradient(circle at var(--mx,50%) var(--my,28%),#fff7 0,#ffb45a22 18%,transparent 46%);mix-blend-mode:screen;opacity:.0;transition:opacity .2s}
+.packs button:is(:hover,:focus-visible) .packSheen{opacity:.85}
 .foil,.foil:before{background:url(/games/foil.webp) var(--pos) center/400% 100% no-repeat}
-.foil{width:100%;aspect-ratio:421/700;position:relative;transition:transform .3s}
+.foil{display:block;width:100%;aspect-ratio:421/700;position:relative;overflow:hidden}
 .foil:before{content:'';position:absolute;inset:0;transform:translateY(-21.5%);mask-image:radial-gradient(ellipse 18% 12% at 50% 51%,black 74%,transparent 100%)}
-.foil img{position:absolute;left:39%;width:22%;top:23.2%}
-.packs button:is(:hover,:focus-visible) .foil{transform:translateY(-7px)}
-.gameClose{position:absolute;top:10px;right:10px;border-radius:50%;background:#161316cc;width:36px;height:36px;z-index:1}
+.foil:after{content:'';position:absolute;inset:-20% -40%;background:linear-gradient(115deg,transparent 38%,#fff8 49%,#ffd7a055 52%,transparent 64%);transform:translateX(-70%) rotate(8deg);animation:foilSweep 5.6s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+.packs button:nth-child(2) .foil:after{animation-delay:.7s}
+.packs button:nth-child(3) .foil:after{animation-delay:1.4s}
+.packs button:nth-child(4) .foil:after{animation-delay:2.1s}
+.foil img{position:absolute;left:39%;width:22%;top:23.2%;filter:drop-shadow(0 2px 8px #0008)}
+.packs button:is(:hover,:focus-visible) .packTilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-10px)}
+.games dialog{width:min(94%,640px);background:linear-gradient(180deg,#1c1716,#121012);border-color:#ffb45733;box-shadow:0 30px 80px #000c,inset 0 1px #ffd6ac18}
+.games dialog.packOpen{background:transparent;border-color:transparent;box-shadow:none;overflow:visible}
+.games dialog.packWin{padding-top:46px}
+.games dialog.packOpen .gameClose{position:fixed;top:22px;inset-inline-end:22px;background:#0b0a0ce6;border:1px solid #ffffff2e}
+.games dialog.packWin .gameClose{background:#0b0a0ce6;border:1px solid #ffffff2e}
+.gameClose{position:absolute;top:10px;inset-inline-end:10px;border-radius:50%;background:#161316cc;width:36px;height:36px;z-index:3}
+.tearStage{display:grid;justify-items:center;gap:12px;width:100%;padding:28px 8% 34px;color:#f3e6dc}
+.tearPack{position:relative;width:min(58vw,240px);aspect-ratio:421/700;filter:drop-shadow(0 24px 30px #000c)}
+.tearPack:before{content:'';position:absolute;left:6%;right:6%;top:49%;height:3px;z-index:2;border-radius:99px;background:linear-gradient(90deg,transparent,#ffe7b8,#ff8a2a,#ffe7b8,transparent);box-shadow:0 0 16px #ffb457;animation:ripLine 1.05s ease both}
+.tearHalf{position:absolute;inset:0;overflow:hidden}
+.tearHalf .foil{position:absolute;left:0;width:100%;height:100%}
+.tearTop{clip-path:inset(0 0 48% 0);animation:tearUp 1.05s cubic-bezier(.2,.8,.2,1) both}
+.tearBottom{clip-path:inset(50% 0 0 0);animation:tearDown 1.05s cubic-bezier(.2,.8,.2,1) both}
+.tearTop .foil{top:0}
+.tearBottom .foil{top:0}
+.tearFlash{position:absolute;inset:38% 8%;border-radius:50%;background:radial-gradient(circle,#ffe7b8, #ff8a2a88 38%, transparent 70%);opacity:0;animation:tearFlash 1.05s ease both;pointer-events:none}
+.tearStage strong{letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#ffbe76}
+.tearStage small{color:#cbb8ad}
 .gameBody{padding:32px 6%;text-align:center;overflow-wrap:anywhere}
+.challengeHead{display:flex;flex-direction:column;align-items:center;gap:8px}
+.miniFoil{width:54px;filter:drop-shadow(0 8px 12px #0008)}
+.miniFoil:after{animation:none;opacity:.35}
 .gameBody h2{font-size:clamp(22px,3vw,30px);margin:12px 0;line-height:1.45}
-.gameBody pre{white-space:pre-wrap;background:#09090b;color:#ffbe76;padding:20px 10px;border-radius:12px;font-size:clamp(14px,2vw,18px)}
+.gameBody pre{white-space:pre-wrap;background:#09090b;color:#ffbe76;padding:20px 10px;border-radius:12px;font-size:clamp(14px,2vw,18px);border:1px solid #ffb45722}
 .choices,.gameActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0}
-.choices button{border:1px solid #fff3;border-radius:12px;padding:14px 10px;flex:1;font-family:monospace}
-.choices [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.choices button{border:1px solid #fff3;border-radius:12px;padding:14px 10px;flex:1;min-height:48px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:#ffffff08;transition:transform .18s,border-color .18s,background .18s,color .18s,box-shadow .18s}
+.choices button:hover{border-color:#ffb45788}
+.choices .hit{border-color:#7dffb1;color:#d9ffe8;background:#143024;box-shadow:0 0 18px #3dff8a33}
+.choices .miss{border-color:#ff6b57;color:#ffd2cb;background:#2a1412;animation:missShake .38s}
+.choices .dim{opacity:.38}
+.choices.shook{animation:missShake .38s}
 .gameGo{margin:0;padding:12px 24px}
-.prize{width:100%;display:block;animation:fade .45s}
-.gameActions{gap:22px}
+.prize{width:100%;display:block;animation:prizeIn .7s cubic-bezier(.2,.8,.2,1) both}
+.gameActions{gap:14px}
+.gameActions button{min-height:44px;padding:10px 16px;border-radius:40px;border:1px solid #ffffff28}
 body:has(.games dialog[open]){overflow:hidden}
-@media(max-width:680px){.packs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px;margin-top:22px}.packs small{padding:7px 16px}.packs button{font-size:14px}}
+@media(max-width:680px){.packs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px;margin-top:22px}.packs small{padding:7px 16px}.packs button{font-size:14px}.muteBtn{position:static}.gamesTop{justify-content:space-between;padding-inline:4px}}
 .rankRoad{display:grid;grid-template-columns:3fr 7fr;align-items:center;gap:3%;padding:16px 3%;margin:22px auto 0;background:radial-gradient(ellipse at 64% 140%,#9e441e55,transparent 66%),repeating-linear-gradient(120deg,#fff0 0 14px,#fff02a03 14px 15px),linear-gradient(130deg,#211916,#141317 60%,#251a14);border:1px solid #fda25547;border-radius:22px;box-shadow:inset 0 1px #ffd6ac16}
 .rankInfo{font-size:14px;color:#edd7c7}
 .rankStats,.badges,.roundBar{display:flex;align-items:center;justify-content:space-between}
@@ -123,18 +160,42 @@ body:has(.games dialog[open]){overflow:hidden}
 .badges button{flex-direction:column;gap:1px;min-width:0;width:25%;font-size:11px;font-weight:700;color:#c0b6b3}
 .badges strong,.rise strong{font-size:13px;letter-spacing:1.3px;color:white;text-transform:uppercase}
 .rankIcon{display:block;width:100%;max-width:158px;aspect-ratio:2;background:url(/games/ranks.webp) no-repeat;background-size:200% 200%;transition:transform .4s,filter .4s}
+.badges button:not(.earned) .rankIcon{filter:grayscale(.8) brightness(.5);opacity:.78}
 .badges button:is([aria-pressed=true],:hover) .rankIcon{transform:scale(1.14) translateY(-4%);filter:drop-shadow(0 0 12px #ff873588)}
+.badges button:not(.earned):is([aria-pressed=true],:hover) .rankIcon{filter:grayscale(.35) brightness(.72) drop-shadow(0 0 12px #ff873588)}
 .badges button[aria-pressed=true] strong,.earned span,.roundBar strong,.maxRank{color:#ffb457}
+.badges button.earned .rankIcon{filter:drop-shadow(0 0 10px #ff9a3a55)}
 .badges button[aria-pressed=true] .rankIcon{animation:levitate 3s ease-in-out infinite}
 @keyframes levitate{50%{translate:0 -5px}}
+@keyframes foilSweep{0%,58%{transform:translateX(-80%) rotate(8deg)}78%{transform:translateX(80%) rotate(8deg)}100%{transform:translateX(80%) rotate(8deg)}}
+@keyframes tearUp{0%{transform:none}28%{transform:translateY(-1%) rotate(-1deg)}100%{transform:translate(-14%,-42%) rotate(-16deg);opacity:0}}
+@keyframes tearDown{0%{transform:none}28%{transform:translateY(2%) rotate(1deg)}100%{transform:translate(12%,28%) rotate(11deg);opacity:.05}}
+@keyframes ripLine{0%,18%{opacity:0;transform:scaleX(.2)}36%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.08)}}
+@keyframes tearFlash{0%,28%{opacity:0;transform:scale(.4)}48%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.8)}}
+@keyframes missShake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes prizeIn{from{opacity:0;transform:scale(1.04);filter:brightness(.6)}to{opacity:1;transform:none;filter:none}}
 .roundBar{gap:18px;margin:10px 0 18px;font-size:13px}
 .roundBar strong,.gameBody h2{animation:fade .35s}
 .winArt{position:relative;overflow:hidden}
+.winArt:before{content:'';position:absolute;inset:0 auto 0 0;width:52%;background:linear-gradient(90deg,#3a160d 0%,#3a160d 78%,#3a160d00);pointer-events:none;z-index:1}
+.winCopy{position:absolute;left:6%;top:18%;width:40%;z-index:2;display:grid;justify-items:start;gap:8px;text-align:left;color:#fff;text-shadow:0 2px 18px #000d}
+.winCopy img{width:54px;height:54px}
+.winCopy strong{font-size:clamp(16px,2.4vw,28px);letter-spacing:.04em;line-height:1.05}
+.winCopy span{font-size:clamp(12px,1.6vw,16px);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ffd7a8}
+[dir=rtl] .winCopy span{letter-spacing:0;text-transform:none;font-family:Cairo,Manrope,sans-serif}
 .rise{position:absolute;left:2%;width:40%;top:44%;display:grid;justify-items:center;animation:promote .85s cubic-bezier(.21,.8,.32,1.2) both;text-shadow:0 2px 6px #281506}
 .rise:before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(#ffb1435c 0 3deg,transparent 5deg 17deg);mask-image:radial-gradient(closest-side,black,transparent);animation:burst 1.4s both}
 .rise .rankIcon{max-width:220px;filter:drop-shadow(0 0 12px #ff9627ad)}
 .rise strong{font-size:clamp(12px,3vw,17px)}
 .rise>span:last-child{font-size:12px;font-weight:900;color:#ffdc93}
+.sparks{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 18% 30%,#ffd27a 0 1.5px,transparent 2px),
+  radial-gradient(circle at 72% 22%,#fff2c8 0 1.5px,transparent 2px),
+  radial-gradient(circle at 64% 68%,#ff9a3a 0 1.5px,transparent 2px),
+  radial-gradient(circle at 30% 74%,#ffe7b0 0 1.5px,transparent 2px);
+  animation:spark 1.2s ease both}
 @keyframes promote{0%{opacity:0;transform:perspective(500px) rotateY(-110deg) scale(.2)}65%{transform:perspective(500px) rotateY(8deg) scale(1.14)}100%{transform:none}}
 @keyframes burst{from{transform:scale(.2) rotate(0)}to{transform:scale(2.6) rotate(45deg);opacity:0}}
+@keyframes spark{from{opacity:0;transform:scale(.8)}40%{opacity:1}to{opacity:0;transform:scale(1.12)}}
 @media(max-width:800px){.rankRoad{grid-template-columns:1fr;gap:20px}.rankStats strong{font-size:20px}.badges strong{font-size:clamp(9px,2.4vw,13px);letter-spacing:.4px}.badges button{font-size:10px}.rankInfo{font-size:13px}.xpTrack{margin:6px auto}}
+@media(prefers-reduced-motion:reduce){.foil:after,.tearTop,.tearBottom,.tearFlash,.sparks,.prize,.rise{animation:none!important}.packTilt{transform:none!important}}

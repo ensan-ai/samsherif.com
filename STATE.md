@@ -126,3 +126,23 @@ Tested tree at 797afc23168ce656faa076882e7079d2e9879c76. Files via git show --st
 ## 2026-12-19 • Codex preview/code-games • Add bilingual coding games with foil packs and animated ranks
 
 Tested tree at e8b135d6286dadf74cafc56b9f59819e77e41ee4. Files via git show --stat e8b135d. Typecheck, build and Chromium games checks passed in both languages including replay, downloads and saved progression. ESLint 13 native image warnings. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Cursor preview/code-games • Raise Games to a cinematic pack-opening loop
+
+Uncommitted local work on preview/code-games from checkpoint 41bd4d2c237155c9b72e29dd108ef4f14cfdd58b. Files: app/games.tsx, app/globals.css, tests/games.mjs, STATE.md. Original source media outside the repo was not modified. Pack foil, rank sprites, winner art and Sam Sherif logo geometry are unchanged.
+
+Games now opens with a tear sequence, pointer tilt and metallic light sweep, locked/earned rank states, animated XP, stronger correct/incorrect feedback, a mini pack in the challenge header, rank-up on first completion only, optional muted-by-default Web Audio cues, reduced-motion skip, and a downloadable/shareable achievement card. Replay still awards no duplicate XP. Progress remains in localStorage `sam.games.v1`.
+
+Verified locally on the rebuilt preview at http://127.0.0.1:8820: `npm run typecheck`, `npm run lint` (0 errors, 17 existing/native img and hook warnings), `npm run build`, `BASE_URL=http://127.0.0.1:8820 node tests/games.mjs` passed `/ar/games` and `/games`. Browser inspection covered Arabic and English, desktop, 768 tablet and 360/390 mobile, pack open, wrong/correct answers, victory, replay and share-card download. No overflow at those widths.
+
+Remaining limitations: rank sprites still show extraction fringe on Gold/Obsidian; winner artwork stays English; tear is a CSS split rather than photographed foil; sound is synthesized and starts muted; Safari, VoiceOver and physical devices are untested; no commit, push, merge or deploy. Rollback by discarding the uncommitted Games files. Next: Sam review of the local preview, then an optional commit if approved.
+
+## 2026-12-19 • Cursor preview/code-games • Finish Games localization and prepare a local release candidate
+
+Verified local candidate on preview/code-games from 41bd4d2. Files: app/games.tsx, app/globals.css, app/site.tsx, app/not-found.tsx, public/games/ranks.webp, tests/games.mjs, tests/privacy.mjs, scripts/check.mjs, .github/workflows/ci.yml, docs/RELEASE-CANDIDATE.md, STATE.md. Original source media outside the repo was not modified. Winner artwork file is unchanged; Arabic and English victory copy is overlaid in the UI.
+
+Games now ignores unknown saved pack IDs, keeps replay XP unchanged, localizes the victory overlay, and uses a cleaned rank sprite. News has a heading and empty state. Header, slider, dialog and rail controls have Arabic accessible names. Missing routes use a bilingual 404. Guest Studio remains denied. Booking and newsletter stay on local fallbacks.
+
+Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `node scripts/validate-brand-assets.mjs`, `PORT=8820 npm run test:browser`, `BASE_URL=http://127.0.0.1:8820 node tests/games.mjs`, `PORT=8820 node tests/privacy.mjs`, `npm run rehearse`. Browser checks covered EN/AR home, tools, guides, projects, news, about, booking, preferences, account, studio, games and 404. axe returned no violations. Mobile LCP medians about 780ms EN / 796ms AR, CLS 0. Recovery restored 13 files and 12 records.
+
+Blocked owner actions: push/merge/deploy, Google OAuth, Cal.com pilot, social URL confirmation, hello@ mailbox proof, RSS/Telegram/mail DNS, isolated Cloudflare preview resources, Safari/VoiceOver/device review. No public deploy or live provider activation. Rollback: revert the candidate commit and keep the previous local preview build. Next: Sam reviews http://127.0.0.1:8820 and decides whether to authorize a private staging environment.

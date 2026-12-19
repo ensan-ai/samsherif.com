@@ -258,7 +258,7 @@ export default function Site({
           <h2>{label(k)}</h2>
           <a href={path(k)}>{t('View all', 'عرض الكل')}</a>
           <button
-            aria-label="Previous"
+            aria-label={t('Previous', 'السابق')}
             onClick={(e) =>
               e.currentTarget
                 .parentElement!.parentElement!.querySelector('.rail')!
@@ -268,7 +268,7 @@ export default function Site({
             <ChevronLeft />
           </button>
           <button
-            aria-label="Next"
+            aria-label={t('Next', 'التالي')}
             onClick={(e) =>
               e.currentTarget
                 .parentElement!.parentElement!.querySelector('.rail')!
@@ -294,7 +294,9 @@ export default function Site({
   }
   function newsList() {
     if (!feed.items.length)
-      return home ? null : <p>{t('No reviewed stories yet', 'لا توجد أخبار مراجعة حتى الآن')}</p>
+      return home ? null : (
+        <p className="emptyNews">{t('No reviewed stories yet. Check back after the next review.', 'لا توجد أخبار مراجعة حتى الآن. ارجع بعد المراجعة الجاية.')}</p>
+      )
     return (
       <section className="news">
         <div className="heading">
@@ -327,16 +329,16 @@ export default function Site({
         <nav>{links()}</nav>
         <div className="controls">
           <button onClick={change}>{ar ? 'EN' : 'عربي'}</button>
-          <a aria-label="News" href={path('news')}>
+          <a aria-label={t('News', 'الأخبار')} href={path('news')}>
             <Zap />
           </a>
-          <button aria-label="Search" onClick={() => M('search')}>
+          <button aria-label={t('Search', 'بحث')} onClick={() => M('search')}>
             <Search />
           </button>
-          <button aria-label="Account" onClick={() => M('account')}>
+          <button aria-label={t('Account', 'الحساب')} onClick={() => M('account')}>
             <UserRound />
           </button>
-          <button className="mobile" aria-label="Menu" onClick={() => M('menu')}>
+          <button className="mobile" aria-label={t('Menu', 'القائمة')} onClick={() => M('menu')}>
             <Menu />
           </button>
         </div>
@@ -411,7 +413,7 @@ export default function Site({
             {d.video && (
               <button
                 className="pause"
-                aria-label={pause ? 'Play film' : 'Pause film'}
+                aria-label={pause ? t('Play film', 'تشغيل الفيلم') : t('Pause film', 'إيقاف الفيلم')}
                 onClick={() => {
                   if (pause) video.current?.play()
                   else video.current?.pause()
@@ -448,14 +450,14 @@ export default function Site({
               <div className="heading">
                 <h2>{t('In the spotlight', 'تحت الضوء')}</h2>
                 {d.auto && (
-                  <button className="push" aria-label="Toggle slides" onClick={() => H(!hold)}>
+                  <button className="push" aria-label={t('Toggle slides', 'تشغيل أو إيقاف الشرائح')} onClick={() => H(!hold)}>
                     {hold ? <Play /> : <Pause />}
                   </button>
                 )}
-                <button aria-label="Previous slide" onClick={() => move(-1)}>
+                <button aria-label={t('Previous slide', 'الشريحة السابقة')} onClick={() => move(-1)}>
                   <ChevronLeft />
                 </button>
-                <button aria-label="Next slide" onClick={() => move(1)}>
+                <button aria-label={t('Next slide', 'الشريحة التالية')} onClick={() => move(1)}>
                   <ChevronRight />
                 </button>
               </div>
@@ -504,7 +506,13 @@ export default function Site({
           {page === 'work-with-me' ? (
             <Booking standalone ar={ar} link={initial.calendar} />
           ) : page === 'news' ? (
-            newsList()
+            <>
+              <h1>
+                {t('News', 'الأخبار')}
+                <i>.</i>
+              </h1>
+              {newsList()}
+            </>
           ) : (
             <>
               <h1>
@@ -589,7 +597,7 @@ export default function Site({
         }}
       >
         <div className="panel">
-          <button aria-label="Close" className="close" onClick={close}>
+          <button aria-label={t('Close', 'إغلاق')} className="close" onClick={close}>
             <X />
           </button>
           {item ? (
@@ -636,11 +644,11 @@ export default function Site({
                     Instagram Reel
                   </a>
                 )}
-                <button aria-label="Bookmark" onClick={() => save(item.id)}>
+                <button aria-label={t('Bookmark', 'حفظ')} onClick={() => save(item.id)}>
                   {saved.includes(item.id) ? <Check /> : <Bookmark />}
                 </button>
                 <button
-                  aria-label="Copy link"
+                  aria-label={t('Copy link', 'نسخ الرابط')}
                   onClick={() => copy(location.origin + (ar ? '/ar' : '') + item.path)}
                 >
                   <Share2 />

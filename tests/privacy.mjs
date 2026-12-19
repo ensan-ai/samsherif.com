@@ -8,7 +8,7 @@ try {
   await p.route('**/api/news', (r) => r.abort())
   p.on('request', (r) => requests.push(decodeURI(r.url()) + (r.postData() || '')))
   await p.goto('http://127.0.0.1:' + process.env.PORT + '/ar/')
-  await p.locator('[aria-label=Search]').click()
+  await p.locator('[aria-label="بحث"]').click()
   const q = 'فين بتاع السماعات'
   await p.locator('dialog input').fill(q)
   await p.waitForSelector('.results a[href*="translate"]')
