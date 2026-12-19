@@ -82,3 +82,7 @@ Tested tree at 5b3199abb66bff907c280d47ddcbdff4ef348396. Files via git show --st
 ## 2026-12-19 • Codex task/e03 • E03 verify presence rules with fake clock and fail closed
 
 Tested tree at 4ebea92c4ca26ba484116ddaa37427072bc456c4. Files via git show --stat 4ebea92. node tests/presence.mjs passed. npm run build and node_modules/.bin/tsc --noEmit passed. Port 8805 meeting-status returns no-store unknown. Monitor test only, no verified guest proof, production badge disabled. Next e14. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e14 • E14 scope consent links and isolate newsletter preferences
+
+Tested tree at 409699cfa10caa2017735cb4ee0ff8d2f110f5b6. Files via git show --stat 409699c. node --import tsx scripts/local-db.mjs and tests/consent.mjs passed. npm run build and node_modules/.bin/tsc --noEmit passed. Local Worker 8806 POST /api/newsletter returned 503 without mail. Form gated. No real address collection or legacy conversion. Next e15. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
