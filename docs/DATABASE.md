@@ -33,7 +33,8 @@ Save requires expected content.version. Insert the next revision with that base_
 | Table | Key and fields | Rule |
 |---|---|---|
 | auth_* | Library-managed users, sessions, accounts and verifications | Inspect generated D1 migrations and pin version. Unique provider + subject. No email-based privilege linking |
-| members | **id** FK auth user, alias, avatar_id FK media, locale, status, created_at | Persist one random original avatar. No inferred gender. Use public alias only |
+| members | **id** FK auth user, alias, avatar_id FK avatar_catalog, locale, status, created_at | Persist one random original avatar. No inferred gender. Use public alias only |
+| avatar_catalog | **id**, asset_path U, active, created_at | Seed from public/avatars/catalog.json. Restrict referenced deletes. New profile randomly gets one active ID. Existing ID remains stable when retired |
 | grants | **member_id,role**, granted_at, revoked_at? | owner or editor. Single active owner via partial unique index. Service actors separately scoped |
 | saves | **member_id,content_id**, created_at | Merge anonymous device saves only on explicit choice. Clear account cache on sign-out |
 | reactions | **member_id,content_id**, kind, updated_at | like/useful/inspiring, one choice, removable. Index content_id,kind |

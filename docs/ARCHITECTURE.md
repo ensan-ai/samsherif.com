@@ -26,3 +26,7 @@
 - مثال تخطيط عند 1000 زيارة × 4 طلبات ديناميكية و4 مصادر كل ساعة ينتج 4000 طلب زوار و96 عملية جلب مصادر قبل تكاليف الوظائف الأخرى. مثال 300 مشترك يومي يعني 9000 رسالة خلال 30 يومًا. افحص الخطة التسويقية منفصلة عند التفعيل. لا تعد بأن هذا الحجم مجاني.
 - سجّل الحصص الفعلية وتاريخ القياس في STATE عند الربط. عند 70% نبّه المالك، وعند 90% خفّض تكرار الجلب وعلّق الحملات الجديدة وأبقِ الإلغاء والدخول أولوية. لا ترقيات تلقائية.
 - مراجع القياس [Workers](https://developers.cloudflare.com/workers/platform/limits/) و[D1](https://developers.cloudflare.com/d1/platform/pricing/) و[R2](https://developers.cloudflare.com/r2/pricing/) و[Meet](https://developers.google.com/workspace/meet/api/guides/limits). افحص التوافق والحصص من الحساب الفعلي قبل الإطلاق.
+
+## Approved v6 boundaries
+
+See SYSTEM-TREE for the source-to-target module map, MASTER-PLAN for execution order, and INTEGRATIONS for actual activation gates. Public contact is samsherif.media@outlook.com until hello@samsherif.com passes mailbox and authenticated reply tests. Keep Google auth identities independent from public contact. Public avatar WebP assets and catalog are static; persisted member avatar ID is validated server-side. The private app mock must remain disabled on public deployment.

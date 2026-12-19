@@ -1,6 +1,6 @@
 # Sam Sherif • private source transfer
 
-نسخة محلية مستقلة من مصدر الموقع الخاص v3، مع مراجعة هندسية v5. ابدأ من STATE.md. راجع Sam-Sherif-Engineering-Review.md للقرارات وdocs/TASKS.md للمهام. تعليمات القالب الأصلي في STARTER.md للتفاصيل الفنية فقط. لا تنشر هذه النسخة على الإنترنت قبل استبدال آلية هوية المضيف.
+نسخة مستقلة من مصدر الموقع v3، مع خطة تنفيذ v6. ابدأ من MASTER-PLAN.md وSTATE.md وdocs/TASKS.md. احتفظ بالمراجعة v5 كسجل تاريخي. تعليمات القالب الأصلي في STARTER.md للتفاصيل الفنية فقط. لا تنشر هذه النسخة على الإنترنت قبل استبدال آلية هوية المضيف.
 
 ## التشغيل على الماك
 
@@ -20,22 +20,11 @@ npm start -- --port 8791
 
 Open http://127.0.0.1:8791 and check /api/state. Stop with Control+C. For edits use npm run dev on loopback after the migration. Subsequent runs reuse .wrangler/state. No Cloudflare account is needed to view seed content locally. Do not upload node_modules from another computer.
 
-## Moving from a ZIP to GitHub
+## Existing GitHub repository and Mac handoff
 
-Only if no remote was already created. Prefer restoring the optional included Git bundle from the parent folder. With GitHub CLI authenticated as ensan-ai, check that the target name is still free. Stop if it already exists and compare first.
+The authoritative repository is https://github.com/ensan-ai/samsherif.com, main. It is public. Do not create another repository or upload old bundles into Git. The user specified a local folder under the sam home directory. Use the commands in START-HERE-MAC.md to open or clone the exact path safely. If the local tree has uncommitted changes or different history, inspect and preserve them before synchronizing.
 
-```sh
-git clone sam-sherif-website.bundle sam-sherif-website
-cd sam-sherif-website
-git remote remove origin
-gh auth status
-gh repo create ensan-ai/sam-sherif-website --private --source=. --remote=origin --push
-gh repo view --json visibility,url
-git rev-parse HEAD
-git ls-remote origin refs/heads/main
-```
-
-The last two hashes must agree and visibility must be PRIVATE. If a remote already exists, clone it instead. Never force push. The ZIP also contains a browsable source snapshot under source/ with identical tracked files. Choose one copy.
+Read MASTER-PLAN.md and AGENTS.md, then docs/TASKS.md. The new approved identity/media and avatar files are staged as static assets, with their UI integration scheduled as B01. No production deployment or external provider activation was performed.
 
 ## Included
 

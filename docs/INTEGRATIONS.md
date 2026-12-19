@@ -1,0 +1,35 @@
+# Integration and activation register
+
+The code can start now. Each connector has a local adapter/mock. The listed real-service tests remain pending. Separate local, preview and production resources and allowlisted redirect URLs. Secrets reside in local ignored files / Worker secrets and provider consoles, never Markdown, source, browser response or agent messages.
+
+| Service | Chosen direction | Required input at activation | Proof / fallback |
+|---|---|---|---|
+| Personal domain | samsherif.com, Cloudflare independent project | access to active zone, ownership and current records | verify DNS/TLS, canonical redirects and renewal; private preview until launch |
+| Public inbox | samsherif.media@outlook.com (approved) | confirm inbox access and test contact receipt | mailto Outlook until domain mail works |
+| Domain inbox | target hello@samsherif.com | choose mailbox or inbound forwarding with reply capability; domain control | test external inbound, outbound from exact address, reply and SPF/DKIM/DMARC alignment before switching |
+| Transaction mail | Resend candidate, separate verified sending identity | provider access, DNS and restricted API key; consent mail templates | synthetic inbox adapter until verified; no sends by default |
+| Newsletter/offers | separate sending stream, proposed news@updates.samsherif.com | domain verification and marketing quota/consent review | dry-run plus test recipients only, hard stop/opt-out |
+| Authentication | Google OAuth via Better Auth candidate | OAuth client, redirect URI, app secret, verified owner provider subject established out of band | fixture identities, reject forged headers/expired sessions |
+| Booking | Cal.com individual + Google Calendar + Meet | allowed booking type, actual hours, Dubai timezone, consent/fields | embed → provider link → Outlook; no false confirmed state |
+| Meeting status | Google Meet scoped only to work meeting | separately authorized presence scope/pilot/participant proof | OFF default; manual status clearly labelled, TTL |
+| Import | Telegram Bot API | dedicated bot + webhook secret + allowlisted user/chat | local manual Studio input |
+| News | approved RSS/Atom sources | list reviewed once by owner, no personal data | use local sample feeds and dated archive |
+| Social | handle samsherif.ai | verify actual platform URLs and owner profile | hide invalid/unconfirmed links |
+| CI | GitHub Actions checks | runner availability | local npm build, tests and evidence |
+| Data | D1 and R2 | preview DB/bucket, production separate, backup and restore | Wrangler local, no remote writes |
+
+## Social configuration
+
+Prepare optional links rather than a hard-coded list. Sam confirmed the common handle. Candidate patterns (not verified live): https://www.instagram.com/samsherif.ai/ ; https://www.tiktok.com/@samsherif.ai ; https://www.facebook.com/samsherif.ai ; https://www.youtube.com/@samsherif.ai . Only enable a platform after Sam's account/URL is confirmed. Do not invent LinkedIn/X URL variants. Instagram reel links preserve their source. Social links open with safe external navigation.
+
+## Email change runbook
+
+1. Keep Outlook as public contact and admin correspondence. Contact setting and sender identities separate from OAuth and newsletters. Never give owner access because an address matches.
+2. Inspect current DNS and provider ownership before making changes. Do not overwrite existing MX/SPF; merge sender SPF as required. Select actual mailbox or forwarding for hello with verified outbound reply, and preserve inbound mail. Forwarding alone does not establish authenticated sending.
+3. Configure separately verified transactions and marketing senders, use a dedicated subdomain for marketing. Confirm sender and provider quota. Set DKIM and DMARC alignment after checking original records.
+4. Test from authorized external inbox to hello, outbound from hello, reply path and authentication headers; check unsubscribe and suppression mock → separate controlled test.
+5. Switch public contact setting to hello after proof, keep Outlook receiving as fallback if configured, record time and rollback. No DNS changes have been made by this plan.
+
+## Environment and flags
+
+Use ignored local variables and Worker bindings in each environment. Document required variable names when adapter versions are pinned. Proposed flags AUTH_ENABLED, BOOKING_ENABLED, AUTO_LIVE_ENABLED, IMPORT_ENABLED, FEEDS_ENABLED, MAIL_SEND_ENABLED, STORE_ENABLED, ACADEMY_ENABLED. Default external writes and live mail/checkout false; allow local mocks. Flag enforcement on server, never only hidden UI. Preview is private. Record actual quota, provider/date, failure fallback and test evidence in STATE. No paid plan or usage billing automatically enabled.

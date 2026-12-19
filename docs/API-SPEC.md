@@ -32,3 +32,14 @@
 | POST /api/studio/campaigns/{id}/approve | سام فقط، موافقة تربط نسخة الرسالة والشريحة. أي تعديل يبطلها |
 
 أبقِ /api/state و/api/media و/api/news في المصدر للتوافق أثناء النقل. عند الانتقال افصل قراءة الجمهور عن بيانات الجلسة، وأوقف مسار الكتابة القديم والإرسال القديم قبل فتح البديل. لا تشغيل مزدوج.
+
+## Member profile and avatar contracts (v6)
+
+| Route | Method / result |
+|---|---|
+| /api/me | GET, verified current member only; alias, avatar_id, locale and own settings; never public email |
+| /api/avatars | GET, active public-safe avatar catalog with stable IDs and labeled asset paths |
+| /api/me/profile | PATCH alias / locale / avatar_id only; validate active ID and sanitized alias; member inferred from session |
+| /api/me/saves/merge | POST after explicit choice; idempotently merge eligible public content; repeated merge safe |
+
+Auth library endpoints use official pinned integration and server-side validation. First profile creation and random assignment are atomic/idempotent. Avatar manifest seeded server-side; user cannot submit arbitrary path, SVG, URL or role. Catalog retirement does not invalidate existing member references.

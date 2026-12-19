@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "avatars": [
+    {
+      "id": "avatar-01",
+      "src": "/avatars/avatar-01.webp",
+      "label": {
+        "en": "Avatar 01",
+        "ar": "أفاتار 01"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-02",
+      "src": "/avatars/avatar-02.webp",
+      "label": {
+        "en": "Avatar 02",
+        "ar": "أفاتار 02"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-03",
+      "src": "/avatars/avatar-03.webp",
+      "label": {
+        "en": "Avatar 03",
+        "ar": "أفاتار 03"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-04",
+      "src": "/avatars/avatar-04.webp",
+      "label": {
+        "en": "Avatar 04",
+        "ar": "أفاتار 04"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-05",
+      "src": "/avatars/avatar-05.webp",
+      "label": {
+        "en": "Avatar 05",
+        "ar": "أفاتار 05"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-06",
+      "src": "/avatars/avatar-06.webp",
+      "label": {
+        "en": "Avatar 06",
+        "ar": "أفاتار 06"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-07",
+      "src": "/avatars/avatar-07.webp",
+      "label": {
+        "en": "Avatar 07",
+        "ar": "أفاتار 07"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-08",
+      "src": "/avatars/avatar-08.webp",
+      "label": {
+        "en": "Avatar 08",
+        "ar": "أفاتار 08"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-09",
+      "src": "/avatars/avatar-09.webp",
+      "label": {
+        "en": "Avatar 09",
+        "ar": "أفاتار 09"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-10",
+      "src": "/avatars/avatar-10.webp",
+      "label": {
+        "en": "Avatar 10",
+        "ar": "أفاتار 10"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-11",
+      "src": "/avatars/avatar-11.webp",
+      "label": {
+        "en": "Avatar 11",
+        "ar": "أفاتار 11"
+      },
+      "active": true
+    },
+    {
+      "id": "avatar-12",
+      "src": "/avatars/avatar-12.webp",
+      "label": {
+        "en": "Avatar 12",
+        "ar": "أفاتار 12"
+      },
+      "active": true
+    }
+  ]
+}
