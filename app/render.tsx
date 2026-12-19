@@ -46,14 +46,22 @@ export async function generateMetadata(props: Props) {
   const path = item?.path || '/' + (page === 'home' ? '' : page)
   const title = item
     ? (ar ? item.ar : item.title) + ' · Sam Sherif'
-    : 'Sam Sherif — AI Solutions Engineer'
+    : page === 'games'
+      ? ar
+        ? 'ألعاب البرمجة · سام شريف'
+        : 'Sam Sherif Games'
+      : 'Sam Sherif — AI Solutions Engineer'
   const description = item
     ? ar
       ? item.arDesc
       : item.desc
-    : ar
-      ? 'أدوات ومشاريع سام شريف'
-      : 'Tools and projects by Sam Sherif'
+    : page === 'games'
+      ? ar
+        ? 'اختار باك وحل ٣ تحديات ونزّل كود مشروعك.'
+        : 'Pick a pack, solve three challenges and download your project.'
+      : ar
+        ? 'أدوات ومشاريع سام شريف'
+        : 'Tools and projects by Sam Sherif'
   return {
     title,
     description,

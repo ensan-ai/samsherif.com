@@ -1,4 +1,5 @@
 'use client'
+import Games from './games'
 import Preview from './preview'
 import Account, { Community } from './account'
 import Ask from './ask'
@@ -85,12 +86,16 @@ export default function Site({
       const now = Date.now() / 1000
       N((current) => ({
         ...current,
-        items: current.items.map((x) => (x.breaking && x.until <= now ? { ...x, breaking: false } : x)),
+        items: current.items.map((x) =>
+          x.breaking && x.until <= now ? { ...x, breaking: false } : x,
+        ),
       }))
     }
     const timers = feed.items
       .filter((x) => x.breaking)
-      .map((x) => setTimeout(expire, Math.min(2147483647, Math.max(0, x.until * 1000 - Date.now()))))
+      .map((x) =>
+        setTimeout(expire, Math.min(2147483647, Math.max(0, x.until * 1000 - Date.now()))),
+      )
     document.addEventListener('visibilitychange', expire)
     return () => {
       timers.forEach(clearTimeout)
@@ -336,7 +341,9 @@ export default function Site({
           </button>
         </div>
       </header>
-      {page === 'academy' || page === 'store' ? (
+      {page === 'games' ? (
+        <Games ar={ar} />
+      ) : page === 'academy' || page === 'store' ? (
         <Preview area={page} ar={ar} />
       ) : page === 'preferences' ? (
         <main>

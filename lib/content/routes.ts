@@ -21,6 +21,7 @@ export async function publicRoute(db: D1Database, url: URL) {
       'resources',
       'reels',
       'work-with-me',
+      'games',
     ].flatMap((x) => ['/' + x, '/ar/' + x])
     return new Response(
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

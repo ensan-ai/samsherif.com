@@ -1,6 +1,6 @@
-export const pages=['home','tools','guides','projects','news','about']
-export const names=['Home','AI Tools','Guides','Projects','News','About']
-export const arabic=['الرئيسية','أدوات الذكاء الاصطناعي','الأدلة','المشاريع','الأخبار','عن سام']
+export const pages=['home','tools','guides','projects','news','about','games']
+export const names=['Home','AI Tools','Guides','Projects','News','About','Games']
+export const arabic=['الرئيسية','أدوات الذكاء الاصطناعي','الأدلة','المشاريع','الأخبار','عن سام','ألعاب']
 export const seed={title:'Sam Sherif',role:'AI Solutions Engineer',roleAr:'مهندس حلول الذكاء الاصطناعي',intro:'I build AI systems for businesses and share the tools I use along the way.',introAr:'ببني أنظمة ذكاء اصطناعي للشركات وبشاركك الأدوات اللي بستخدمها في شغلي.',video:'/orbit.mp4',poster:'/orbit.webp',accent:'#ff924e',contact:'',instagram:'',auto:true,rows:['tools','guides','projects'],items:[
 ['sam','about','Sam Sherif','سام شريف','I work in marketing and operations in Dubai. I build practical AI systems for teams, from tracking property deals to routing tasks through Telegram.','بشتغل في التسويق والعمليات في دبي. ببني أنظمة للشركات من متابعة صفقات العقارات لتوزيع المهام على تليجرام.','/f1.webp','',1],
 ['translate','tools','Live translation in your headphones','سماعتك بترجم','Open Google Translate on your phone, connect your headphones and look for Live Translate. Select the languages and test a short clip before using it in a meeting. Availability varies by device and region.','وصّل سماعتك وافتح تطبيق ترجمة جوجل ودور على الترجمة المباشرة. اختار اللغتين وجرّب مقطع قصير قبل الاجتماع. التوفر بيختلف حسب الجهاز والمنطقة.','/translate.webp','https://translate.google.com/',2],
