@@ -60,3 +60,9 @@ a.primary{display:inline-flex;align-items:center}
 .results a{display:block;padding:1rem;border-bottom:1px solid #fff2}
 .studio fieldset,.studio select{min-width:0;max-width:100%}.studio fieldset{padding:1rem;border:1px solid #ffffff30;border-radius:1rem}.studio label{display:block;margin-block:1rem}.studio input:not([type=checkbox]),.studio textarea,.studio select{display:block;width:100%;background:#171517;color:inherit;padding:.65rem;border:1px solid #ffffff35;border-radius:.5rem}.studio textarea{min-height:8rem}
 .avatars{display:flex;flex-wrap:wrap}.avatars [aria-pressed=true]{outline:2px solid var(--accent)}.detail textarea{display:block;width:100%;background:#171517;color:inherit;border-radius:.75rem;min-height:6rem;padding:1rem}.detail .actions{flex-wrap:wrap;margin-block:1.5rem}
+.booking{padding:clamp(18px,4vw,54px);border:1px solid #ffbd7738;border-radius:24px;background:radial-gradient(ellipse at top right,#ff924e20,transparent 65%),#ffffff05;overflow-wrap:anywhere}
+.booking p,.booking details,.booking .actions{margin:1rem 0}
+.booking a{color:#ffbd77}
+.booking iframe{width:100%;height:740px;border:0}
+.booking select{background:#181516;color:inherit;padding:12px;max-width:100%;display:block}
+.booking summary{cursor:pointer}

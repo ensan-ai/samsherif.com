@@ -45,3 +45,7 @@ Use /api/events/telegram with IMPORT_ENABLED=true only in a private authorized t
 ## News review
 
 fast-xml-parser 5.12.1 MIT, eight installed packages, no install warnings. Bind FEEDS_ENABLED=true, FEED_URLS (up to four comma-separated approved RSS/Atom URLs), FEED_HOSTS (exact vetted public hostnames including article and redirect domains) only after egress review. Attach a private hourly Worker cron under quota. Each pull is limited to 12 entries and 1 MiB per feed. The archive uses original UTC dates. Review content, translation, sourceDate and optional breakingUntil (UTC seconds) in Studio before publishing. No cron or live sources configured.
+
+## Booking pilot
+
+Set BOOKING_ENABLED=true and CAL_EVENT_URL=https://cal.com/ACCOUNT/EVENT (actual lowercase slugs) only after verifying a private event type, approved opening hours and Google Calendar conflict checks. Configure Meet, 20 minutes duration, 10 minute buffer, 12 hour notice, 14 day window and daily cap two. Require name and email, optional problem statement and conditional international phone if WhatsApp requested. Check confirmation, cancellation and rescheduling at provider. No newsletter field or browser confirmation event. Contact remains available beside embed and direct link.

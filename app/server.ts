@@ -1,3 +1,4 @@
+import {calendarLink} from '../lib/integrations/booking'
 import {archive} from '../lib/integrations/news'
 import {defaults} from '../lib/content/studio'
 import {env} from 'cloudflare:workers'
@@ -8,5 +9,5 @@ export function trusted(req:Request){return req.headers.get('x-sam-action')==='e
 export async function state(ar=false){
  const {localized,epoch}=await catalog(db())
  const settings=await db().prepare("SELECT draft_json FROM settings_live JOIN settings_history USING(key,seq) WHERE key='site'").first<string>('draft_json')
- return {news:archive(localized(ar?'ar':'en'),ar),data:{...seed,...(settings?JSON.parse(settings) as typeof defaults:defaults),items:localized(ar?'ar':'en')},ar,owner:false,email:'',subscribed:false,rev:epoch,mail:false}
+ return {calendar:calendarLink(env as Parameters<typeof calendarLink>[0]),news:archive(localized(ar?'ar':'en'),ar),data:{...seed,...(settings?JSON.parse(settings) as typeof defaults:defaults),items:localized(ar?'ar':'en')},ar,owner:false,email:'',subscribed:false,rev:epoch,mail:false}
 }
