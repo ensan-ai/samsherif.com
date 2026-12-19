@@ -11,3 +11,7 @@ Next E01: reproduce on macOS, capture mobile/desktop visual references and legac
 ## Checkpoint format
 
 Date and agent / task ID and status / branch and tested commit / files changed / exact commands and results / evidence / blocked checks / scope decisions / safe rollback / next single action. Append a new entry each session. Keep credentials and client information out.
+
+## 2026-12-19 • Arabic typography
+Sam approved Cairo. Branch design/cairo-arabic. Tested source 1d38497ce9f38b974080e28ec8f28c8e30f50f34 (local 6437ccc, identical tree ed922e4de22c613dc0400f7dc858ef8b9f89a065). Changed app/globals.css, docs/DESIGN-SYSTEM.md, public/Cairo-OFL.txt and public/cairo-arabic-wght-normal.woff2.
+Ran npm run build, npm start -- --port 8794, python /tmp/samtype/check.py (temporary Chromium 131 Playwright check), git diff --cached --check. Build passed. At 360, 390, 768, 1024 and 1440 px, /?lang=ar used Cairo and Manrope in the hero heading. /?lang=en used Manrope only. No page overflow or clipped hero controls detected. No live deployment or macOS Safari test. Fatima remains optional pending a licensed file. Revert the typography change to restore prior fonts. Next check Safari on Mac.
