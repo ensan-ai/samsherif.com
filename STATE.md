@@ -26,3 +26,7 @@ Linux checks passed: `node scripts/validate-brand-assets.mjs` (12 unique avatars
 ## 2026-12-19 • Codex task/e01 • E01 reproduce Mac baseline and inventory legacy links
 
 Tested tree at f616f55472ba1aad59f0515e6c6dd5fc48ae5cb5. Files via git show --stat f616f55. README npm run install:ci, npm run build, local 0000 and npm start -- --port 8791 passed on Node 26.13.0 (npm deprecation and install script warnings). node tests/browser.mjs E01 passed 10 EN/AR views, keyboard, reduced motion, guest POST denied. Next B01. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/b01 • B01 integrate amber mark, contextual photography and public contact
+
+Tested tree at 24ffb599411d77f5a9e95682e6e01b29f14f6277. Files via git show --stat 24ffb59. npm run build, node scripts/validate-brand-assets.mjs and PORT=8792 node tests/browser.mjs B01 passed. 30 Chromium captures under .wrangler/screens/B01. Inspected desktop hero comparison, Projects and mobile Arabic About. curl confirmed favicon. Next E04. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
