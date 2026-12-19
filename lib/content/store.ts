@@ -28,12 +28,25 @@ export async function write(db:D1Database,actor:{id:string,role:string},action:A
   batch.push(q('INSERT INTO releases(content_id,seq,owner_ref) VALUES(?,?,?) ON CONFLICT(content_id) DO UPDATE SET seq=excluded.seq,owner_ref=excluded.owner_ref,published_at=unixepoch()',id,seq,actor.id),
     q("UPDATE content SET state='public',first_published_at=coalesce(first_published_at,unixepoch()) WHERE id=?",id))
  }
+ if(action==='publish'){
+  const type=await q('SELECT kind FROM content WHERE id=?',id).first<string>('kind')
+  if(!type||['course','product'].includes(type))throw problem(422)
+  const prefix=type==='news'?'news':type+'s'
+  batch.push(q('DELETE FROM edges WHERE src_id=?',id),
+    q("UPDATE routes SET mode='alias' WHERE content_id=?",id))
+  data.tools.forEach((target,i)=>batch.push(q("INSERT INTO edges VALUES(?,?,'reel_tool',?)",id,target,i)))
+  for(const locale of ['en','ar'] as const)if(data[locale]){
+   const path=(locale==='ar'?'/ar':'')+'/'+prefix+'/'+data.slug
+   batch.push(q("INSERT INTO routes VALUES(?,?,?,'canonical') ON CONFLICT(path) DO UPDATE SET mode='canonical'",path,id,locale))
+  }
+ }
+ if(action==='retire')batch.push(q("UPDATE routes SET mode='gone' WHERE content_id=?",id))
  if(action==='hide'||action==='retire')batch.push(q('UPDATE content SET state=? WHERE id=?',action==='hide'?'hidden':'retired',id))
  if(action!=='save')batch.push(db.prepare('UPDATE catalog SET epoch=epoch+1,changed_at=unixepoch()'),
    q("INSERT INTO jobs(id,dedup_key,kind,target_ref) VALUES(?,?,'catalog',?)",crypto.randomUUID(),id+':'+seq,id))
  batch.push(q('INSERT INTO audit(id,actor_ref,action,target_ref,seq,request_id) VALUES(?,?,?,?,?,?)',crypto.randomUUID(),actor.id,action,id,seq,crypto.randomUUID()))
  try{await db.batch(batch)}catch(e){
-  if(/stale_revision|UNIQUE constraint/.test(String(e)))throw problem(409)
+  if(/stale_revision|reserved_path|invalid_edge|UNIQUE constraint/.test(String(e)))throw problem(409)
   throw e
  }
  return {id,version:seq}

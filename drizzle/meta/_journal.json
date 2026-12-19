@@ -15,6 +15,13 @@
       "when": 1797674607121,
       "tag": "0001_publication",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797674690400,
+      "tag": "0002_relations",
+      "breakpoints": true
     }
   ]
 }
