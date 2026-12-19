@@ -4,6 +4,7 @@ const suites = browser
   ? ['browser', 'routes', 'privacy', 'home', 'private-ui', 'quality']
   : [
       'storage',
+      'media',
       'relations',
       'search',
       'booking',

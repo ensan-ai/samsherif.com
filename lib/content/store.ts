@@ -17,7 +17,7 @@ export const snapshot = z
       .optional(),
     image: z
       .string()
-      .regex(/^\/[\w-]+\.(webp|png|jpg)$/)
+      .regex(/^\/(?:(?:f[1-4]|translate|orbit)\.webp|api\/media\?id=[a-f0-9-]{36})$/)
       .optional(),
     prompt: z.string().max(10000).optional(),
     slide: z.number().int().min(0).max(999).default(0),
@@ -86,6 +86,9 @@ export async function write(
     )
   if (legacy) batch.push(q("INSERT INTO legacy_map VALUES('site',?,?,?)", data.slug, id, legacy))
   if (action === 'publish') {
+    batch.push(q('DELETE FROM assets WHERE content_id=?', id))
+    if (data.image?.startsWith('/api/media?id='))
+      batch.push(q('INSERT INTO assets VALUES(?,?)', id, data.image.slice(14)))
     batch.push(
       q(
         'INSERT INTO releases(content_id,seq,owner_ref) VALUES(?,?,?) ON CONFLICT(content_id) DO UPDATE SET seq=excluded.seq,owner_ref=excluded.owner_ref,published_at=unixepoch()',
@@ -150,7 +153,8 @@ export async function write(
   try {
     await db.batch(batch)
   } catch (e) {
-    if (/stale_revision|reserved_path|invalid_edge|UNIQUE constraint/.test(String(e))) throw problem(409)
+    if (/stale_revision|reserved_path|invalid_asset|invalid_edge|UNIQUE constraint/.test(String(e)))
+      throw problem(409)
     throw e
   }
   return { id, version: seq }

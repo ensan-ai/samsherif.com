@@ -167,6 +167,42 @@ export default function Studio() {
           )}
           {!layout && (
             <>
+              <label>
+                Cover · single-frame WebP, up to 2 MiB
+                <input
+                  type="file"
+                  accept="image/webp"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (!file || !confirm('Do you have the rights to publish this image?')) return
+                    lock(true)
+                    try {
+                      const res = await fetch('/api/studio/media', {
+                        method: 'POST',
+                        headers: {
+                          'Content-Type': 'image/webp',
+                          'X-Sam-Action': 'edit',
+                          'X-Media-Rights': 'confirmed',
+                        },
+                        body: file,
+                      })
+                      if (!res.ok) throw Error()
+                      const result = (await res.json()) as { url: string }
+                      update({ ...data, image: result.url })
+                      status('Cover staged. Save your draft.')
+                    } catch {
+                      status('Upload failed. Check the size and WebP encoding.')
+                    } finally {
+                      lock(false)
+                    }
+                  }}
+                />
+              </label>
+              {data.image ? (
+                <button type="button" onClick={() => update({ ...data, image: undefined })}>
+                  Remove cover from draft
+                </button>
+              ) : null}
               {[
                 'slug',
                 'url',

@@ -4,11 +4,16 @@ export async function database(run) {
   const mf = new Miniflare({
     modules: true,
     script: 'export default {}',
+    r2Buckets: ['BUCKET'],
     d1Databases: ['DB', 'RESTORE'],
     compatibilityDate: '2026-04-01',
   })
   try {
-    await run(await mf.getD1Database('DB'), await mf.getD1Database('RESTORE'))
+    await run(
+      await mf.getD1Database('DB'),
+      await mf.getD1Database('RESTORE'),
+      await mf.getR2Bucket('BUCKET'),
+    )
   } finally {
     await mf.dispose()
   }
