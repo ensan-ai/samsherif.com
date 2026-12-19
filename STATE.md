@@ -94,3 +94,7 @@ Tested tree at 32a185f8646ce3dd16265c4022ab947359fdddae. Files via git show --st
 ## 2026-12-19 • Codex task/e16 • E16 enforce private previews and recheck lesson grants
 
 Tested tree at 4a6bd53f4845465811c823d22a51e7a942aa16f2. Files via git show --stat 4a6bd53. node --import tsx scripts/local-db.mjs and tests/preview.mjs passed. Store sample, guest denial, course access and offset, revoke, cross-area denial. npm run build and node_modules/.bin/tsc --noEmit passed. Port 8808 public store and academy 404. Mock asset binding. No checkout. Next e17. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e17 • E17 type the UI and verify integrated accessibility and performance
+
+Tested tree at b07de074911c1a8e765ac06324970f0942dec5dc. Files via git show --stat b07de07. npm test 13 suites passed, npm run lint 0 errors and 9 img warnings, node_modules/.bin/tsc --noEmit and npm run build passed. PORT=8810 npm run test:browser passed 30 views, signed mobile profile and publishing, 12 axe pages clean. Playwright Chromium 1252 Mac 390x844, 4x CPU, 75ms, 1.2MB/s, three cold runs median LCP 740ms both languages, CLS 0. Synthetic local. Gitleaks clean. VoiceOver and Safari remain unverified. Next E09 media follow-up. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
