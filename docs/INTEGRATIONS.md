@@ -41,3 +41,7 @@ Better Auth 1.7.31 MIT, 20 additional packages via npm with scripts disabled. D1
 ## Imports
 
 Use /api/events/telegram with IMPORT_ENABLED=true only in a private authorized test. Bind TELEGRAM_SECRET, TELEGRAM_USER, TELEGRAM_CHAT and optionally IMPORT_HOSTS (comma-separated trusted public hostnames). Require Telegram's secret header, exact chat and human sender, fresh message and one HTTPS URL. The destination becomes a draft reference only. No bot reply or outbound metadata fetch is enabled. A vetted public-only egress transport is required for metadata enrichment. Enter details in Studio when metadata is missing.
+
+## News review
+
+fast-xml-parser 5.12.1 MIT, eight installed packages, no install warnings. Bind FEEDS_ENABLED=true, FEED_URLS (up to four comma-separated approved RSS/Atom URLs), FEED_HOSTS (exact vetted public hostnames including article and redirect domains) only after egress review. Attach a private hourly Worker cron under quota. Each pull is limited to 12 entries and 1 MiB per feed. The archive uses original UTC dates. Review content, translation, sourceDate and optional breakingUntil (UTC seconds) in Studio before publishing. No cron or live sources configured.

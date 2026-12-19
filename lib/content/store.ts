@@ -1,6 +1,7 @@
 import {z} from 'zod'
 const localized=z.object({title:z.string().trim().min(1).max(180),summary:z.string().max(10000)}).strict()
 export const snapshot=z.object({
+ sourceDate:z.number().int().positive().optional(),breakingUntil:z.number().int().positive().optional(),
  slug:z.string().regex(/^[a-z0-9-]{1,80}$/),
  en:localized.optional(),ar:localized.optional(),
  url:z.string().url().max(2048).startsWith('https://').optional(),

@@ -15,8 +15,3 @@ export const seed={title:'Sam Sherif',role:'AI Solutions Engineer',roleAr:'مه�
 ['command','projects','Command Center','Command Center','A Telegram assistant that routes tasks to AI agents and retrieves project notes when work resumes.','مساعد على تليجرام بيوزع المهام على وكلاء الذكاء الاصطناعي وبيرجع لملاحظات المشروع.','/f4.webp','',0],
 ['engage','projects','Social reply assistant','مساعد الردود','A prototype matching social comments to bilingual replies. Creators can test keyword rules and take over manually. Live sending is off.','نموذج تجريبي لربط التعليقات بردود عربية وإنجليزية. صانع المحتوى يقدر يختبر الكلمات ويتدخل يدويًا. الإرسال الفعلي مقفول.','/f3.webp','',0]
 ].map(([id,kind,title,ar,desc,arDesc,image,url,slide])=>({id,kind,title,ar,desc,arDesc,image,url,slide,reel:'',prompt:id==='meeting'?'Turn these notes into a task table. Include each decision, owner, deadline and supporting quote. Mark missing fields as unknown. Separate proposals from confirmed decisions. End with three open questions.\n\nNotes: …':id==='lead'?'Client reference: ___\nLast contact: ___\nWhat they requested: ___\nOpen question: ___\nNext action and owner: ___\nFollow-up date: ___\n\nHi [name], you asked about [request]. I found [specific answer]. Would [next step] work for you on [date]?':'',draft:false}))}
-export const headlines=[
-['GPT-6.3 Astra arrives in the OpenAI API','2026-12-11','https://help.openai.com/en/articles/9624314-model-release-notes'],
-['ChatGPT expands access to dots','2026-12-02','https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/'],
-['OpenAI and Salesforce expand their partnership','2026-12-02','https://openai.com/index/expanding-our-salesforce-partnership/']
-].map(([title,date,url])=>({title,date,url,source:'OpenAI'}))
