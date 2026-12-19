@@ -38,3 +38,7 @@ Tested tree at b9ee8e27bfd7b092add8607a0fcb02c2ac19d3fe. Files via git show --st
 ## 2026-12-19 • Codex task/e05 • E05 project localized tool relationships from guarded releases
 
 Tested tree at c0c5de8505095b31d9e43178c3f1c0364878aa9f. Files via git show --stat c0c5de8. node --import tsx tests/relations.mjs and tests/storage.mjs passed. 15→16→15, comparison, missing URL, draft isolation, cover priority using static fixture assets and five slide references. Fixed epoch type and passed node_modules/.bin/tsc --noEmit and npm run build. R2 readiness still pending. Next e06. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e06 • E06 serve bilingual releases, stable details and catalog routes
+
+Tested tree at f1e49d1e48628b0d0cd2ea10ff63283c53dd679d. Files via git show --stat f1e49d1. node --import tsx scripts/local-db.mjs loaded 12 local items. node_modules/.bin/tsc --noEmit and npm run build passed. PORT=8794 node --import tsx tests/routes.mjs and node tests/browser.mjs E06 passed with Chromium NODE_PATH. Fixed Arabic redirect loop and lang. Disabled legacy media by key, subscriptions and host identity. Unverified hosted transfers remain blocked. Next e07. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
