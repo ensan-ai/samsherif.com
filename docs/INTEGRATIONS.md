@@ -49,3 +49,7 @@ fast-xml-parser 5.12.1 MIT, eight installed packages, no install warnings. Bind 
 ## Booking pilot
 
 Set BOOKING_ENABLED=true and CAL_EVENT_URL=https://cal.com/ACCOUNT/EVENT (actual lowercase slugs) only after verifying a private event type, approved opening hours and Google Calendar conflict checks. Configure Meet, 20 minutes duration, 10 minute buffer, 12 hour notice, 14 day window and daily cap two. Require name and email, optional problem statement and conditional international phone if WhatsApp requested. Check confirmation, cancellation and rescheduling at provider. No newsletter field or browser confirmation event. Contact remains available beside embed and direct link.
+
+## Consent and campaign simulation
+
+No mail provider is active. Use node --import tsx tests/consent.mjs and node --import tsx tests/mail.mjs. Pass one temporary in-memory inbox to the consent service only in a fixture. Real mail needs a separately reviewed transactional adapter and a marketing adapter. Deliver links as /preferences#purpose=confirm&token=... using the applicable purpose (confirm, manage, unsubscribe). GET never changes consent. No public enrollment while the adapter is missing. Campaign simulation uses local dates, 09:00 or later, Monday for weekly, and 50-row cursor pages. These are test defaults pending schedule review. Timeout leaves the outcome unknown for reconciliation. Never replay an uncertain delivery. Bind suppression only to verified provider events after an authorized test. No production send handler is registered.

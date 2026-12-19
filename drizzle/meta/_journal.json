@@ -57,6 +57,13 @@
       "when": 1797675567370,
       "tag": "0007_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797675643696,
+      "tag": "0008_campaigns",
+      "breakpoints": true
     }
   ]
 }

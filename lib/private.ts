@@ -1,3 +1,4 @@
+import {campaigns} from './integrations/campaigns'
 import {consent} from './integrations/consent'
 import {ingest} from './integrations/imports'
 import {community} from './community'
@@ -27,6 +28,7 @@ export function privateRoute(req:Request,env:Config){
   const action:Record<string,string>={'/api/newsletter':'request','/api/newsletter/confirm':'confirm','/api/newsletter/unsubscribe':'unsubscribe','/api/preferences':'manage'}
   if(action[path]&&req.method==='POST')return reply(await consent(db,action[path],await body(req)))
   const actor=await authorize(req,env)
+  if(path.startsWith('/api/studio/campaigns'))return campaigns(db,req,actor)
   if(path==='/api/imports'&&actor.role!=='member')return ingest(db,req,env as Parameters<typeof ingest>[2],actor.id)
   if(path.includes('/submissions')||path.includes('/reactions/'))return community(db,req,actor)
   if(path.startsWith('/api/studio/'))return studio(db,req,actor)

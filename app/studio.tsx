@@ -29,7 +29,7 @@ export default function Studio(){
  }
  function update(value:any){mark(true);edit(value)}
  if(!queue)return <main role="status">{message||'…'}</main>
- return <main className="studio" dir="ltr"><h1>Studio</h1><form onSubmit={async e=>{e.preventDefault();if(dirty)return;try{const {id}=await api('imports','POST',{url:new FormData(e.currentTarget).get('url'),key:crypto.randomUUID()});const q=await api('studio/content');set(q);select(q,id)}catch{status('Import unavailable. Enter the draft manually.')}}}><label>Import public URL<input name="url" type="url" required/></label><button disabled={dirty}>Open draft</button></form>{queue.owner&&<Moderation/>}
+ return <main className="studio" dir="ltr"><h1>Studio</h1><form onSubmit={async e=>{e.preventDefault();if(dirty)return;try{const {id}=await api('imports','POST',{url:new FormData(e.currentTarget).get('url'),key:crypto.randomUUID()});const q=await api('studio/content');set(q);select(q,id)}catch{status('Import unavailable. Enter the draft manually.')}}}><label>Import public URL<input name="url" type="url" required/></label><button disabled={dirty}>Open draft</button></form>{queue.owner&&<><Moderation/><Campaigns/></>}
  <div className="editor"><div><label>Content<select value={id} disabled={busy} onChange={e=>{if(!dirty||confirm('Discard unsaved changes?'))select(queue,e.target.value)}}>
  <option value="">New draft</option>{queue.owner&&<option value="layout">Appearance</option>}
  {queue.items.map((x:any)=><option key={x.id} value={x.id}>{x.state} · {JSON.parse(x.payload_json).slug}</option>)}</select></label>
@@ -52,4 +52,15 @@ function Moderation(){
  const refresh=()=>api('studio/submissions').then(set).catch(()=>set([]))
  useEffect(()=>{refresh()},[])
  return <details><summary>Community review</summary>{items.map(x=><article key={x.id}><p>{x.body}</p><small>{x.state} · {x.reports} reports</small><div className="actions">{['accepted','rejected','hidden'].map(state=><button key={state} onClick={()=>api('studio/submissions/'+x.id+'/review','POST',{state}).then(refresh)}>{state}</button>)}</div></article>)}</details>
+}
+function Campaigns(){
+ const [rows,set]=useState<any[]>([]),[error,status]=useState('')
+ const refresh=()=>api('studio/campaigns').then(set).catch(()=>status('Unavailable'))
+ useEffect(()=>{refresh()},[])
+ return <details><summary>Campaigns · simulation only</summary><p role="status">{error}</p>
+ <form onSubmit={e=>{e.preventDefault();api('studio/campaigns','POST',Object.fromEntries(new FormData(e.currentTarget))).then(refresh).catch(()=>status('Check date and duplicate periods'))}}>
+ {Object.entries({topic:['news','offers'],locale:['en','ar'],cadence:['daily','weekly']}).map(([k,options])=><label key={k}>{k}<select name={k}>{options.map(x=><option key={x}>{x}</option>)}</select></label>)}
+ <label>Local date<input type="date" name="date" required/></label><label>Body<textarea name="body" required/></label><button>Create draft</button></form>
+ {rows.map(x=><article key={x.id}><h3>{x.topic} · {x.locale} · {x.period_key}</h3><p>{x.body}</p>
+ {x.state==='draft'?<button onClick={()=>{if(confirm('Lock this message and audience for simulation?'))api('studio/campaigns/'+x.id+'/approve','POST',{version:x.body_version,confirm:true}).then(refresh).catch(()=>status('Approval failed'))}}>Approve</button>:x.state}</article>)}</details>
 }
