@@ -34,3 +34,7 @@ Tested tree at 24ffb599411d77f5a9e95682e6e01b29f14f6277. Files via git show --st
 ## 2026-12-19 • Codex task/e04 • E04 guard versioned releases and rehearse legacy D1 recovery
 
 Tested tree at b9ee8e27bfd7b092add8607a0fcb02c2ac19d3fe. Files via git show --stat b9ee8e2. npm run db:generate -- --custom --name publication, node --import tsx tests/storage.mjs, node_modules/.bin/tsc --noEmit and npm run build passed. Miniflare clean and legacy migrations x2, 12 public + private draft, stale 409, injected rollback and isolated restore. Synthetic DB only. Media recovery pending E18. Next e05. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e05 • E05 project localized tool relationships from guarded releases
+
+Tested tree at c0c5de8505095b31d9e43178c3f1c0364878aa9f. Files via git show --stat c0c5de8. node --import tsx tests/relations.mjs and tests/storage.mjs passed. 15→16→15, comparison, missing URL, draft isolation, cover priority using static fixture assets and five slide references. Fixed epoch type and passed node_modules/.bin/tsc --noEmit and npm run build. R2 readiness still pending. Next e06. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
