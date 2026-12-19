@@ -11,12 +11,12 @@ async function resolve({params,searchParams}:any){
  const page=section==='ar'?'home':section
  const initial=await current(ar)
  const item=slug&&initial.data.items.find(x=>x.path==='/'+page+'/'+slug)
- if(slug?!item:!pages.includes(page)&&!['resources','reels','work-with-me','account','studio'].includes(page))notFound()
+ if(slug?!item:!pages.includes(page)&&!['resources','reels','work-with-me','account','studio','preferences'].includes(page))notFound()
  return {ar,page,initial,item}
 }
 export async function generateMetadata(props:any){
  const {item,ar,page}=await resolve(props)
- if(page==='account'||page==='studio')return {robots:{index:false,follow:false}}
+ if(page==='account'||page==='studio'||page==='preferences')return {robots:{index:false,follow:false}}
  const path=item?.path||'/'+(page==='home'?'':page)
  const title=item?(ar?item.ar:item.title)+' · Sam Sherif':'Sam Sherif — AI Solutions Engineer'
  const description=item?(ar?item.arDesc:item.desc):ar?'أدوات ومشاريع سام شريف':'Tools and projects by Sam Sherif'
