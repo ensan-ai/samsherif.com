@@ -29,7 +29,7 @@ export default function Studio(){
  }
  function update(value:any){mark(true);edit(value)}
  if(!queue)return <main role="status">{message||'…'}</main>
- return <main className="studio" dir="ltr"><h1>Studio</h1>{queue.owner&&<Moderation/>}
+ return <main className="studio" dir="ltr"><h1>Studio</h1><form onSubmit={async e=>{e.preventDefault();if(dirty)return;try{const {id}=await api('imports','POST',{url:new FormData(e.currentTarget).get('url'),key:crypto.randomUUID()});const q=await api('studio/content');set(q);select(q,id)}catch{status('Import unavailable. Enter the draft manually.')}}}><label>Import public URL<input name="url" type="url" required/></label><button disabled={dirty}>Open draft</button></form>{queue.owner&&<Moderation/>}
  <div className="editor"><div><label>Content<select value={id} disabled={busy} onChange={e=>{if(!dirty||confirm('Discard unsaved changes?'))select(queue,e.target.value)}}>
  <option value="">New draft</option>{queue.owner&&<option value="layout">Appearance</option>}
  {queue.items.map((x:any)=><option key={x.id} value={x.id}>{x.state} · {JSON.parse(x.payload_json).slug}</option>)}</select></label>

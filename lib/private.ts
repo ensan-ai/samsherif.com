@@ -1,3 +1,4 @@
+import {ingest} from './integrations/imports'
 import {community} from './community'
 import {studio} from './content/studio'
 import {authorize,provider,type Config} from './auth/provider'
@@ -6,9 +7,10 @@ import {account} from './auth/account'
 import avatars from '../public/avatars/catalog.json'
 export function privateRoute(req:Request,env:Config){
  const path=new URL(req.url).pathname
- if(!/^\/api\/(auth|me|avatars|studio|submissions|imports)(\/|$)/.test(path))return
+ if(!/^\/api\/(auth|me|avatars|studio|submissions|imports|events)(\/|$)/.test(path))return
  return guarded(async()=>{
   const db=env.DB!
+  if(path==='/api/events/telegram')return ingest(db,req,env as Parameters<typeof ingest>[2])
   if(path==='/api/avatars'){
    const ids=(await db.prepare('SELECT id FROM avatar_catalog WHERE active=1').all()).results.map(x=>x.id)
    return reply(avatars.avatars.filter(a=>ids.includes(a.id)))
@@ -22,6 +24,7 @@ export function privateRoute(req:Request,env:Config){
   if(path==='/api/submissions'&&req.method==='GET')return community(db,req)
   await protect(req,db)
   const actor=await authorize(req,env)
+  if(path==='/api/imports'&&actor.role!=='member')return ingest(db,req,env as Parameters<typeof ingest>[2],actor.id)
   if(path.includes('/submissions')||path.includes('/reactions/'))return community(db,req,actor)
   if(path.startsWith('/api/studio/'))return studio(db,req,actor)
   return account(db,req,actor)

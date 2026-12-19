@@ -37,3 +37,7 @@ Use ignored local variables and Worker bindings in each environment. Document re
 ## E12 configuration
 
 Better Auth 1.7.31 MIT, 20 additional packages via npm with scripts disabled. D1 migration 0003 uses the generated auth tables and separate member grants. Only enable on a private HTTPS origin with AUTH_ENABLED=true, AUTH_ORIGIN (exact origin), AUTH_SECRET (random secret at least 32 characters), GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Worker secrets. Use /api/auth/callback/google on the same origin. Verify Google account subject out of band before granting the single owner in a separate authorized operation. No role is inferred from email. Sign-in, callback, session and sign-out are the only exposed library paths. Exercise revocation before opening preview. The email/password fixture lives exclusively in tests/access.mjs. Pending deletion disables the profile and revokes sessions. No automatic erasure or newsletter cancellation.
+
+## Imports
+
+Use /api/events/telegram with IMPORT_ENABLED=true only in a private authorized test. Bind TELEGRAM_SECRET, TELEGRAM_USER, TELEGRAM_CHAT and optionally IMPORT_HOSTS (comma-separated trusted public hostnames). Require Telegram's secret header, exact chat and human sender, fresh message and one HTTPS URL. The destination becomes a draft reference only. No bot reply or outbound metadata fetch is enabled. A vetted public-only egress transport is required for metadata enrichment. Enter details in Studio when metadata is missing.

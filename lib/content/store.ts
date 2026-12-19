@@ -12,7 +12,7 @@ export const snapshot=z.object({
 }).strict().refine(x=>x.en||x.ar)
 type Action='save'|'publish'|'restore'|'hide'|'retire'
 export function problem(status:number){return Object.assign(new Error('Request rejected'),{status})}
-export async function write(db:D1Database,actor:{id:string,role:string},action:Action,id:string,base:number,input?:unknown,kind?:string,legacy?:string){
+export async function write(db:D1Database,actor:{id:string,role:string},action:Action,id:string,base:number,input?:unknown,kind?:string,legacy?:string,source?:{hash:string,key:string}){
  if(actor.role!=='owner'&&!(actor.role==='editor'&&action==='save'))throw problem(403)
  if(!Number.isSafeInteger(base)||base<0||(!base&&(!kind||action!=='save')))throw problem(422)
  const q=(sql:string,...args:unknown[])=>db.prepare(sql).bind(...args)
@@ -23,6 +23,7 @@ export async function write(db:D1Database,actor:{id:string,role:string},action:A
  const batch:D1PreparedStatement[]=[]
  if(!base)batch.push(q('INSERT INTO content(id,kind) VALUES(?,?)',id,kind))
  batch.push(q('INSERT INTO revisions(content_id,seq,base_version,payload_json,actor_ref) VALUES(?,?,?,?,?)',id,seq,base,JSON.stringify(data),actor.id))
+ if(source)batch.push(q('INSERT INTO imports VALUES(?,?)',source.hash,id),q('INSERT INTO receipts(channel,event_key,request_hash,result_ref) VALUES(?,?,?,?)',actor.id,source.key,source.hash,id))
  if(legacy)batch.push(q("INSERT INTO legacy_map VALUES('site',?,?,?)",data.slug,id,legacy))
  if(action==='publish'){
   batch.push(q('INSERT INTO releases(content_id,seq,owner_ref) VALUES(?,?,?) ON CONFLICT(content_id) DO UPDATE SET seq=excluded.seq,owner_ref=excluded.owner_ref,published_at=unixepoch()',id,seq,actor.id),
