@@ -90,3 +90,7 @@ Tested tree at 409699cfa10caa2017735cb4ee0ff8d2f110f5b6. Files via git show --st
 ## 2026-12-19 • Codex task/e15 • E15 lock campaign approvals and deduplicate dry runs
 
 Tested tree at 32a185f8646ce3dd16265c4022ab947359fdddae. Files via git show --stat 32a185f. node --import tsx scripts/local-db.mjs and tests/mail.mjs passed. DST boundaries daily and weekly, suppressed, cancelled and off-topic excluded, duplicate timeout once. npm run build and node_modules/.bin/tsc --noEmit passed. No marketing or live webhook adapter, DNS and controlled inbox proofs pending. Next e16. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
+
+## 2026-12-19 • Codex task/e16 • E16 enforce private previews and recheck lesson grants
+
+Tested tree at 4a6bd53f4845465811c823d22a51e7a942aa16f2. Files via git show --stat 4a6bd53. node --import tsx scripts/local-db.mjs and tests/preview.mjs passed. Store sample, guest denial, course access and offset, revoke, cross-area denial. npm run build and node_modules/.bin/tsc --noEmit passed. Port 8808 public store and academy 404. Mock asset binding. No checkout. Next e17. Rollback with git revert of the implementation and its checkpoint on an isolated branch, paired with the pre-change DB if needed. External services, production and Safari untested.
