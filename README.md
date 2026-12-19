@@ -29,3 +29,7 @@ Read MASTER-PLAN.md and AGENTS.md, then docs/TASKS.md. The new approved identity
 ## Included
 
 Source, lockfile, starter helpers, Drizzle migration, original local assets, fonts and licenses, default articles and Studio code. The copy omits the hosted project ID and disables owner recognition. It does not carry hosted sessions, uploaded R2 objects, production DB rows, DNS settings, or live subscriptions. Inspect and migrate those independently under separate authorization.
+
+## Local publication database (E06 onward)
+
+After npm run install:ci, use `node --import tsx scripts/local-db.mjs` before npm run build and npm start. This replaces the manual 0000 step on new installations. It also accepts the empty E01 baseline. Only use the isolated default local Wrangler directory. The script tracks SQL migration names and seeds the public handoff fixture. Never point at real data. Run tests with `node --import tsx tests/storage.mjs` and `node --import tsx tests/relations.mjs`.

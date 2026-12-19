@@ -1,9 +1,14 @@
+import {publicRoute} from "../lib/content/routes";
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+    if (request.method === "GET" || request.method === "HEAD") {
+      const response = await publicRoute(env.DB!, new URL(request.url));
+      if (response) return response;
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -23,7 +28,17 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const url=new URL(request.url)
+    const ar=url.pathname.startsWith('/ar/')||url.searchParams.get('lang')==='ar'
+    if(url.pathname==='/ar/'){
+      url.pathname='/ar'
+      request=new Request(url,request)
+    }
+    const response=await runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx))
+    if(ar&&response.headers.get('content-type')?.includes('text/html')){
+      return new HTMLRewriter().on('html',{element(el){el.setAttribute('lang','ar').setAttribute('dir','rtl')}}).transform(response)
+    }
+    return response
   },
 };
 

@@ -49,3 +49,6 @@ html[lang="ar"] .graphic { letter-spacing: 0; }
 html[lang="ar"] nav { font-weight: 600; }
 .bio img,.behind{height:auto}
 .behind{display:block;width:min(100%,48rem);margin:1.5rem auto;border-radius:20px;mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
+.detail{max-width:56rem;overflow-wrap:anywhere}
+.detail p,.detail pre{line-height:1.85;white-space:pre-wrap;margin-block:2rem}
+.detail img{width:min(100%,32rem);border-radius:1rem}

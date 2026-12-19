@@ -1,0 +1,28 @@
+import Site from './site'
+import {state} from './server'
+import {pages} from './data'
+import {notFound} from 'next/navigation'
+import {cache} from 'react'
+const current=cache(state)
+const origin='https://samsherif.com'
+async function resolve({params,searchParams}:any){
+ const {section='home',slug}=await params||{}
+ const ar=(await searchParams)?.lang==='ar'||section==='ar'
+ const page=section==='ar'?'home':section
+ const initial=await current(ar)
+ const item=slug&&initial.data.items.find(x=>x.path==='/'+page+'/'+slug)
+ if(slug?!item:!pages.includes(page)&&!['resources','reels','work-with-me'].includes(page))notFound()
+ return {ar,page,initial,item}
+}
+export async function generateMetadata(props:any){
+ const {item,ar,page}=await resolve(props)
+ const path=item?.path||'/'+(page==='home'?'':page)
+ const title=item?(ar?item.ar:item.title)+' · Sam Sherif':'Sam Sherif — AI Solutions Engineer'
+ const description=item?(ar?item.arDesc:item.desc):ar?'أدوات ومشاريع سام شريف':'Tools and projects by Sam Sherif'
+ return {title,description,alternates:{canonical:origin+(ar?'/ar':'')+path,languages:{...(!item||item.en?{en:origin+path}:{}),...(!item||item.ar?{ar:origin+'/ar'+path}:{})}},openGraph:{title,description,images:[origin+(item?.image||'/identity/glass-emblem.webp')]}}
+}
+export default async function Page(props:any){
+ const {initial,page,item,ar}=await resolve(props)
+ const schema=item?{'@type':'Article',headline:ar?item.ar:item.title,description:ar?item.arDesc:item.desc}:{'@type':'Person',name:'Sam Sherif',url:origin}
+ return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({'@context':'https://schema.org',...schema}).replaceAll('<','\\u003c')}}/><Site page={page} initial={initial} detail={item?.id}/></>
+}
