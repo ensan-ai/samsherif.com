@@ -1,4 +1,5 @@
 import './globals.css'
+import './experience.css'
 export const metadata = {
   icons: { icon: '/identity/logo-amber.svg' },
   title: 'Sam Sherif — AI Solutions Engineer',

@@ -192,3 +192,33 @@ Added local reel resources with copy/steps/short links, daily challenge, session
 Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `npm run rehearse`, `PORT=8820 npm run test:browser`, `gitleaks detect --source .` (no leaks in git). Checks: `/reels/live-translate-reel` 200 with copy and steps, `/r/live-translate-reel` 301, academy fixture player visible, daily challenge hides answers. Browser LCP stayed near 0.70–0.76s.
 
 Still blocked on owner actions listed above. No push, DNS, mail, paid service or deploy.
+
+## 2026-12-20 • Cursor preview/code-games • V7 visual recovery (local)
+
+Creative recovery pass on V7 surfaces: `app/experience.css`, `reels-hub`, `wire`, `reel-detail`, `lab` landing (no inline video), `lab-player` at `/academy/preview`, `playground` lobby + `games--lobby`, connect stage, My Space tiles, club typography. Before/after screenshots under `docs/visual-audit/`; report `docs/visual-audit/VISUAL-REVIEW.md`.
+
+Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `PORT=8820 npm run test:browser`. LCP local ~748–792 ms. **Awaiting Sam visual approval on rendered pages** — not marked design-complete.
+
+No push, DNS, mail, paid service or deploy.
+
+## 2026-12-20 • Claude Code preview/code-games • V7 visual recovery round 2 (local, uncommitted)
+
+Continued from the Cursor round-1 working tree (backup of that state taken before edits). Files: app/reel-cover.tsx (new), app/reels-hub.tsx, app/reel-detail.tsx, app/wire.tsx, app/site.tsx (Wire status + account wrapper), app/lab.tsx, app/lab-player.tsx, app/playground.tsx, app/account.tsx, app/experience.css, docs/visual-audit/VISUAL-REVIEW.md, docs/visual-audit/round2/ (60 WebP). Details per page in VISUAL-REVIEW.md "Round 2".
+
+Commands: `npm run typecheck`, `npm run lint` (0 errors), `npm test`, `npm run build`, `PORT=8821 npm start -- --port 8821`, `PORT=8821 npm run test:browser` (all pass; LCP ~0.74–0.77 s, CLS 0). Screenshots at 390/768/1440 EN+AR, no overflow. Port 8820 already had a server running from an earlier session serving the previous build; it was left untouched, so it shows the old UI until restarted.
+
+Not done: commit, push, deploy. Safari/VoiceOver/device untested. **Design not declared complete — awaiting Sam's visual approval.** Rollback: discard these working-tree changes (round-1 state restorable from the pre-edit patch).
+
+### 2026-12-20 • Claude Code preview/code-games • Home polish + Reels tidy (uncommitted, awaiting Sam's visual OK)
+Sam asked to keep every approved element (orbit hero video, tools/logo band, approved photos, games) and only polish alignment, spacing and type. Home: Daily challenge and Lab became two aligned panels with a one-line description and an underlined link (Lab line states the three planned paths shown on the Lab page); rails show exactly three cards per row on desktop; the projects photo spans the grid width; section rhythm unified; "View all" links readable; Arabic pages show Arabic titles on graphic tiles; spotlight text clamps at 3 lines; Wire empty text in Egyptian Arabic. Reels: removed eyebrow, coloured period and stat tiles, sliding type switch, avatar empty state, flat cards with amber border on hover, pressable CTA. Files: app/site.tsx, app/wire.tsx, app/reels-hub.tsx, app/experience.css (home block at end of file). Commands: `npm run typecheck` pass, `npm run lint` 0 errors / 21 warnings (img), `npm test` pass, `npm run build` pass; screenshots on my own server 8821 at 1440/768/390 EN/AR, no page errors, no horizontal overflow. Before/after: docs/visual-audit/round3/. Not run this round: test:browser. Not done: commit, push, deploy. Rollback: revert these four files to the previous working tree. Next: Sam reviews; then the next page.
+
+### 2026-12-20 • Cursor preview/code-games • Club + home reels row (uncommitted)
+The Club: hero art, skeleton load, error state, note grid, empty state with links to Reels/Tools. Home: `reelsHomeRow()` with per-slug `ReelCover` thumbs when published reels exist; reel thumbs in catalog cards use `ReelCover`. Wire client refresh now stamps `updated` with `Date.now()`. Files: `app/club.tsx`, `app/site.tsx`, `app/experience.css`. Gates: `typecheck`, `lint` (0 errors), `npm test`, `build` pass; `PORT=8820 npm run test:browser` after rebuild on 8820. Still awaiting Sam visual OK; no commit/push/deploy.
+
+## 2026-12-20 • Cursor preview/code-games • Approved signature 3D packs
+
+Sam approved the signature foil packs from `untitled folder/SAM-Signature.zip`. Applied `SAM-Packs.patch` and copied the signed `public/games/sam-foil` maps. Packs keep the white S mark, white Sam signature, red stripe, and Prismatic Obsidian violet/blue reflections. Each pack floats on its own phase. Game questions, XP, ranks, replay and downloads are unchanged. `app/pack-mesh.tsx` matches the approved file except a lint disable for the approved frame-loop uniform write. `player-road.tsx` derives its cheer line without a setState effect so lint stays at 0 errors.
+
+Commands: `npm run typecheck` pass, `npm run lint` 0 errors / 21 warnings, `npm run build` pass, `PORT=8820 node --import tsx tests/games.mjs` passed `/ar/games` and `/games` on rerun. First English run failed because the rank badge animation was not stable; rerun passed. Browser: `/games` and `/ar/games` at 1440 and 390 show the four signed packs; SQL opens to the first question. Compared with `SAM-Signature.png`: copper, silver, gold and obsidian packs, white logo, Sam signature, red stripe. No horizontal overflow at 390. Safari/VoiceOver untested. No push or deploy.
+
+Rollback: restore the pre-patch pack files and remove `public/games/sam-foil`. Next: Sam reviews `/games`.

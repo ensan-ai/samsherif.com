@@ -1,6 +1,7 @@
 'use client'
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Download, Link2, Share2, Volume2, VolumeX, X } from 'lucide-react'
+import PackVolume, { PackOpenTear } from './pack-3d'
 
 function courses(ar: boolean) {
   const t = (en: string, arabic: string) => (ar ? arabic : en)
@@ -133,7 +134,7 @@ const storageKey = 'sam.games.v1'
 const muteKey = 'sam.games.mute'
 const ranks = ['Bronze', 'Silver', 'Gold', 'Obsidian']
 const packIds = ['html', 'js', 'sql', 'python']
-const openMs = 1180
+const openMs = 1280
 
 function readDone() {
   try {
@@ -180,7 +181,7 @@ function tone(
   osc.stop(ctx.currentTime + at + dur + 0.02)
 }
 
-export default function Games({ ar }: { ar: boolean }) {
+export default function Games({ ar, lobby, packsLead }: { ar: boolean; lobby?: boolean; packsLead?: boolean }) {
   const t = (en: string, arabic: string) => (ar ? arabic : en)
   const packs = courses(ar)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -194,8 +195,7 @@ export default function Games({ ar }: { ar: boolean }) {
     [phase, setPhase] = useState<'open' | 'play' | 'win'>('play'),
     [muted, setMuted] = useState(true),
     [shownXp, setShownXp] = useState(0),
-    [miss, setMiss] = useState(''),
-    [tilt, setTilt] = useState({ i: -1, rx: 0, ry: 0, mx: 50, my: 30 })
+    [miss, setMiss] = useState('')
   const xpShown = useRef(0)
   const ranked = packs.filter((p) => done.includes(p.id)).length
   const [preview, inspect] = useState<number | null>(null)
@@ -369,7 +369,7 @@ export default function Games({ ar }: { ar: boolean }) {
     g.direction = ar ? 'rtl' : 'ltr'
     g.fillStyle = '#f3e6dc'
     g.font = '700 40px Cairo, Manrope, sans-serif'
-    g.fillText(t(pack.title + ' unlocked', 'فتحت مشروع ' + pack.title), 540, 680)
+    g.fillText(t(pack.title + ' — pack complete', 'خلّصت باك ' + pack.title), 540, 680)
     g.fillStyle = '#cbb8ad'
     g.font = '600 30px Cairo, Manrope, sans-serif'
     g.fillText(t(ranked + ' of 4 packs complete', ranked + ' من ٤ باكات'), 540, 740)
@@ -404,29 +404,34 @@ export default function Games({ ar }: { ar: boolean }) {
     } catch {}
   }
 
-  function onTilt(e: PointerEvent<HTMLButtonElement>, i: number) {
-    if (reducedMotion() || e.pointerType === 'touch') return
-    const box = e.currentTarget.getBoundingClientRect()
-    const mx = ((e.clientX - box.left) / box.width) * 100
-    const my = ((e.clientY - box.top) / box.height) * 100
-    setTilt({
-      i,
-      rx: (50 - my) * 0.16,
-      ry: (mx - 50) * 0.2,
-      mx,
-      my,
-    })
-  }
-
   const remain = Math.max(0, target + 1 - ranked)
   const remainCopy = ar
     ? remain === 1
       ? 'باقي باك واحد على'
       : 'باقي ' + remain + ' باكات على'
-    : remain + ' more to unlock'
+    : remain + ' more packs for'
 
+  function packCard(p: (typeof packs)[number]) {
+    return (
+      <button
+        key={p.id}
+        onClick={() => open(packs.findIndex((pack) => pack.id === p.id))}
+        data-pack={p.id}
+        className={done.includes(p.id) ? 'cleared' : ''}
+      >
+        <PackVolume id={p.id} />
+        <strong>{p.name}</strong>
+        <span dir={ar ? 'rtl' : 'ltr'}>{p.title}</span>
+        <small>
+          {done.includes(p.id) ? t('✓ Play again', '✓ العب تاني') : t('Open pack', 'افتح الباك')}
+        </small>
+      </button>
+    )
+  }
+
+  const Shell = lobby ? 'section' : 'main'
   return (
-    <main className="games">
+    <Shell id={lobby ? 'code-games' : undefined} className={'games' + (lobby ? ' games--lobby' : '')}>
       <div className="gamesTop">
         <div className="gamesBrand" dir="ltr">
           SAM SHERIF GAMES
@@ -441,14 +446,40 @@ export default function Games({ ar }: { ar: boolean }) {
           {muted ? <VolumeX /> : <Volume2 />}
         </button>
       </div>
-      <h1>{t('Unlock your first project', 'افتح أول مشروع')}</h1>
-      <p>
-        {t(
-          'Pick a pack, solve 3 challenges and download the code.',
-          'اختار باك، حلّ ٣ تحديات، ونزّل كود مشروعك.',
-        )}
-      </p>
-      <section className="rankRoad" aria-label={t('Rank progression', 'تقدّم الرتب')}>
+      {!packsLead && (
+        <>
+          <h1>{t('See your level, then learn', 'اعرف مستواك، وبعدها اتعلّم')}</h1>
+          <p>
+            {t(
+              'Pick a teaching pack, answer three small challenges, and keep the code as notes — no rush to ship.',
+              'اختار باك تعليمي، جاوب تلات أسئلة صغيرة، واحتفظ بالكود كملاحظات — من غير ضغط تطلع منتج.',
+            )}
+          </p>
+        </>
+      )}
+      {packsLead ? (
+        <>
+          <div className="packs packs--hero" dir="ltr">
+            {packs.map((p) => packCard(p))}
+          </div>
+          <div className="games-intro">
+            <p className="sam-eyebrow" dir="ltr">
+              CODE ARCADE
+            </p>
+            <h2>{t('Teaching packs', 'باكات تعليمية')}</h2>
+            <p>
+              {t(
+                'Open a pack, answer three small code questions, and keep the lesson. We check what you understood.',
+                'افتح باك، جاوب تلات أسئلة كود صغيرة، وخد الدرس. بنشوف فهمت إيه.',
+              )}
+            </p>
+          </div>
+        </>
+      ) : null}
+      <section
+        className={'rankRoad' + (packsLead ? ' rankRoad--compact' : '')}
+        aria-label={t('Rank progression', 'تقدّم الرتب')}
+      >
         <div className="rankInfo">
           <div className="rankStats" dir="ltr">
             <strong>{shownXp} XP</strong>
@@ -480,42 +511,11 @@ export default function Games({ ar }: { ar: boolean }) {
           ))}
         </div>
       </section>
-      <div className="packs" dir="ltr">
-        {packs.map((p, i) => (
-          <button
-            key={p.id}
-            onClick={() => open(i)}
-            data-pack={p.id}
-            className={done.includes(p.id) ? 'cleared' : ''}
-            onPointerMove={(e) => onTilt(e, i)}
-            onPointerLeave={() => setTilt({ i: -1, rx: 0, ry: 0, mx: 50, my: 30 })}
-            style={
-              tilt.i === i
-                ? ({
-                    '--rx': tilt.rx + 'deg',
-                    '--ry': tilt.ry + 'deg',
-                    '--mx': tilt.mx + '%',
-                    '--my': tilt.my + '%',
-                  } as CSSProperties)
-                : undefined
-            }
-          >
-            <span className="packTilt">
-              <span className="foil" style={{ '--pos': (i * 100) / 3 + '%' } as CSSProperties}>
-                <img src="/identity/logo-white.svg" alt="" />
-              </span>
-              <span className="packSheen" />
-            </span>
-            <strong>{p.name}</strong>
-            <span dir={ar ? 'rtl' : 'ltr'}>{p.title}</span>
-            <small>
-              {done.includes(p.id)
-                ? t('✓ Play again', '✓ العب تاني')
-                : t('Open pack', 'افتح الباك')}
-            </small>
-          </button>
-        ))}
-      </div>
+      {!packsLead && (
+        <div className="packs" dir="ltr">
+          {packs.map((p) => packCard(p))}
+        </div>
+      )}
       <dialog
         ref={dialog}
         aria-label={pack.name}
@@ -535,19 +535,7 @@ export default function Games({ ar }: { ar: boolean }) {
         </button>
         {phase === 'open' && (
           <button className="tearStage" type="button" onClick={finishOpen}>
-            <span className="tearPack" style={{ '--pos': (index * 100) / 3 + '%' } as CSSProperties}>
-              <span className="tearHalf tearTop">
-                <span className="foil" style={{ '--pos': (index * 100) / 3 + '%' } as CSSProperties}>
-                  <img src="/identity/logo-white.svg" alt="" />
-                </span>
-              </span>
-              <span className="tearHalf tearBottom">
-                <span className="foil" style={{ '--pos': (index * 100) / 3 + '%' } as CSSProperties}>
-                  <img src="/identity/logo-white.svg" alt="" />
-                </span>
-              </span>
-              <span className="tearFlash" />
-            </span>
+            <PackOpenTear id={pack.id} />
             <strong>{t('Tearing the pack…', 'بنفتح الباك…')}</strong>
             <small>{t('Tap to skip', 'اضغط للتخطي')}</small>
           </button>
@@ -579,7 +567,7 @@ export default function Games({ ar }: { ar: boolean }) {
             {won ? (
               <>
                 <h2>
-                  {t('You unlocked ', 'فتحت مشروع ')}
+                  {t('You finished ', 'خلّصت باك ')}
                   {pack.title}
                 </h2>
                 {ranked === 4 && <strong className="maxRank">OBSIDIAN • 1200 XP</strong>}
@@ -595,7 +583,7 @@ export default function Games({ ar }: { ar: boolean }) {
                     }
                   >
                     <Download />
-                    {t('Download code', 'نزّل الكود')}
+                    {t('Download lesson code', 'نزّل كود الدرس')}
                   </a>
                   <button data-challenge="" onClick={copy}>
                     <Link2 />
@@ -611,12 +599,7 @@ export default function Games({ ar }: { ar: boolean }) {
             ) : (
               <>
                 <div className="challengeHead">
-                  <span
-                    className="foil miniFoil"
-                    style={{ '--pos': (index * 100) / 3 + '%' } as CSSProperties}
-                  >
-                    <img src="/identity/logo-white.svg" alt="" />
-                  </span>
+                  <img className="miniFoil" src={`/games/sam-foil/${pack.id}-still.webp`} alt="" />
                   <small dir="ltr">
                     {pack.name} · {level + 1} / 3
                   </small>
@@ -654,7 +637,7 @@ export default function Games({ ar }: { ar: boolean }) {
                 {correct ? (
                   <button className="gameGo" onClick={advance}>
                     {level === 2
-                      ? t('Claim project', 'استلم مشروعك')
+                      ? t('Finish pack', 'خلّص الباك')
                       : t('Correct! Next level', 'صح! المرحلة الجاية')}
                   </button>
                 ) : (
@@ -669,6 +652,6 @@ export default function Games({ ar }: { ar: boolean }) {
           </div>
         )}
       </dialog>
-    </main>
+    </Shell>
   )
 }
