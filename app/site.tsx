@@ -2,7 +2,12 @@
 import Playground from './playground'
 import Preview from './preview'
 import Lab from './lab'
+import LabPlayer from './lab-player'
 import Club from './club'
+import ReelsHub from './reels-hub'
+import Wire from './wire'
+import ReelDetail from './reel-detail'
+import ReelCover from './reel-cover'
 import Account, { Community } from './account'
 import Ask from './ask'
 import { useState, useEffect, useRef } from 'react'
@@ -54,7 +59,8 @@ export default function Site({
       items: initial.news,
       updated: 0,
     }),
-    [tick, K] = useState(0)
+    [tick, K] = useState(0),
+    [wireStatus, WS] = useState<'loading' | 'ok' | 'error'>(initial.news.length ? 'ok' : 'loading')
   const video = useRef<HTMLVideoElement>(null),
     popup = useRef<HTMLDialogElement>(null),
     touch = useRef(0)
@@ -127,9 +133,10 @@ export default function Site({
         .then((r) => r.json())
         .then((j: unknown) => {
           if (j && typeof j === 'object' && 'items' in j && Array.isArray(j.items))
-            N({ items: j.items, updated: 0 })
+            N({ items: j.items, updated: Date.now() })
+          WS('ok')
         })
-        .catch(() => {})
+        .catch(() => WS('error'))
     }
     update()
     const timer = setInterval(update, 600000),
@@ -241,10 +248,40 @@ export default function Site({
           }
         />
       )
+    if (x.kind === 'reels' || x.path.includes('/reels/')) {
+      return (
+        <div className="thumb thumb--reel">
+          <ReelCover path={x.path} id={x.id} ar={ar} compact />
+        </div>
+      )
+    }
     return x.image ? (
       <img alt="" src={x.image} loading="lazy" className={x.id === 'translate' ? 'portrait' : ''} />
     ) : (
-      <div className={'graphic ' + x.id}>{x.title}</div>
+      <div className={'graphic ' + x.id}>{title(x)}</div>
+    )
+  }
+  function reelsHomeRow() {
+    const arr = items
+      .filter((x: Item) => x.kind === 'reels' || x.path.includes('/reels/'))
+      .slice(0, 6)
+    if (!arr.length) return null
+    return (
+      <section className="row reels-home">
+        <div className="heading">
+          <h2>{t('After the Reel', 'بعد الريل')}</h2>
+          <a href={path('reels')}>{t('Browse resources', 'تصفّح الموارد')}</a>
+        </div>
+        <div className="rail">
+          {arr.map((x: Item) => (
+            <a key={x.id} className="card card--reel" href={(ar ? '/ar' : '') + x.path}>
+              <div className="thumb">{cover(x)}</div>
+              <strong>{title(x)}</strong>
+              <span>{desc(x)}</span>
+            </a>
+          ))}
+        </div>
+      </section>
     )
   }
   function card(x: Item) {
@@ -306,33 +343,6 @@ export default function Site({
       </section>
     )
   }
-  function newsList() {
-    if (!feed.items.length)
-      return home ? null : (
-        <p className="emptyNews">{t('No reviewed stories yet. Check back after the next review.', 'لا توجد أخبار مراجعة حتى الآن. ارجع بعد المراجعة الجاية.')}</p>
-      )
-    return (
-      <section className="news">
-        <div className="heading">
-          <h2>{t('AI & tech news', 'أخبار الذكاء الاصطناعي والتكنولوجيا')}</h2>
-          {home && <a href={path('news')}>{t('All news', 'كل الأخبار')}</a>}
-        </div>
-        <small>
-          {feed.updated
-            ? t('Last feed refresh ', 'آخر تحديث ') + new Date(feed.updated).toLocaleString()
-            : t('Selected headlines from the archive', 'عناوين مختارة من الأرشيف')}
-        </small>
-        {feed.items.slice(0, home ? 4 : 18).map((x) => (
-          <a href={x.url} key={x.url} target="_blank" rel="noopener noreferrer">
-            <small>
-              {x.source} · {x.date}
-            </small>
-            {x.title}
-          </a>
-        ))}
-      </section>
-    )
-  }
   return (
     <div className="site" style={{ '--accent': d.accent } as React.CSSProperties}>
       <header>
@@ -359,6 +369,8 @@ export default function Site({
       </header>
       {page === 'games' ? (
         <Playground ar={ar} />
+      ) : page === 'academy-preview' ? (
+        <LabPlayer ar={ar} />
       ) : page === 'academy' ? (
         <Lab ar={ar} />
       ) : page === 'store' ? (
@@ -396,9 +408,22 @@ export default function Site({
           </p>
         </main>
       ) : page === 'account' ? (
-        <main>
+        <main className="sam-page">
           <Account standalone ar={ar} />
         </main>
+      ) : direct && (direct.kind === 'reels' || direct.path.includes('/reels/')) ? (
+        <ReelDetail
+          ar={ar}
+          item={{
+            ...direct,
+            title: title(direct),
+            desc: desc(direct),
+            related: direct.related.map((r) => ({ ...r, title: r.title || r.id })),
+          }}
+          onCopy={(s) => {
+            copy(s)
+          }}
+        />
       ) : direct ? (
         <main className="detail">
           <h1>{title(direct)}</h1>
@@ -412,13 +437,6 @@ export default function Site({
               </button>
             </div>
           )}
-          {direct.steps?.length ? (
-            <ol>
-              {direct.steps.map((step: string) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          ) : null}
           <div className="actions">
             {[direct.url, direct.reel].map(
               (u, i) =>
@@ -428,11 +446,6 @@ export default function Site({
                   </a>
                 ),
             )}
-            {(direct.resources || []).map((resource: { label: string; url: string }) => (
-              <a key={resource.url} href={resource.url} target="_blank" rel="noopener noreferrer">
-                {resource.label}
-              </a>
-            ))}
             {direct.related.map((r: Item['related'][number]) => (
               <a key={r.id} href={r.path}>
                 {r.title}
@@ -555,26 +568,31 @@ export default function Site({
           )}
           <LogoBand ar={ar} settings={d.band} />
           <Goals ar={ar} items={items} card={card} />
-          <section className="row">
-            <div className="heading">
+          <section className="row home-pair">
+            <a className="home-door" href={path('games')}>
               <h2>{t('Daily challenge', 'تحدي اليوم')}</h2>
-              <a href={path('games')}>{t('Open the Playground', 'افتح ساحة التحدي')}</a>
-            </div>
-            <p>
-              {t(
-                'Five plain-language questions. No account needed for practice.',
-                'خمس أسئلة بلغة بسيطة. التدريب مش محتاج حساب.',
-              )}
-            </p>
-          </section>
-          <section className="row">
-            <div className="heading">
+              <p>
+                {t(
+                  'Five plain-language questions. No account needed for practice.',
+                  'خمس أسئلة بلغة بسيطة. التدريب مش محتاج حساب.',
+                )}
+              </p>
+              <span>{t('Open the Playground', 'افتح ساحة التحدي')}</span>
+            </a>
+            <a className="home-door" href={path('academy')}>
               <h2>{t('The Lab', 'المعمل')}</h2>
-              <a href={path('academy')}>{t('See planned paths', 'شوف المسارات المخططة')}</a>
-            </div>
+              <p>
+                {t(
+                  'Three learning paths in the works: for everyone, for professionals and for builders.',
+                  'تلات مسارات بتتجهّز: للكل، وللمهنيين، وللبنّائين.',
+                )}
+              </p>
+              <span>{t('See planned paths', 'شوف المسارات المخططة')}</span>
+            </a>
           </section>
+          {reelsHomeRow()}
           {d.rows.map(row)}
-          {newsList()}
+          <Wire ar={ar} items={feed.items} updated={feed.updated} home />
           <section className="row">
             <Booking ar={ar} link={initial.calendar} />
             <Newsletter ar={ar} compact />
@@ -585,64 +603,46 @@ export default function Site({
       ) : (
         <main>
           {page === 'work-with-me' || page === 'connect' ? (
-            <Booking standalone ar={ar} link={initial.calendar} />
-          ) : page === 'reels' ? (
-            <>
-              <h1>
-                {t('After the Reel', 'بعد الريل')}
+            <div className="sam-page">
+              <p className="sam-eyebrow">{t('Let’s talk', 'خلينا نتكلم')}</p>
+              <h1 className="sam-title">
+                {t('Book a calm, focused call', 'احجز مكالمة هادية ومركّزة')}
                 <i>.</i>
               </h1>
-              <p>
+              <p className="sam-lede">
                 {t(
-                  'Open a published reel resource, copy the prompt, and keep going. No account is required.',
-                  'افتح مورد الريل المنشور، انسخ البرومبت، وكمّل. مش محتاج حساب.',
+                  'Pick a time that fits your zone. Optional questions help Sam prepare — nothing is invented on this page.',
+                  'اختار ميعاد يناسب منطقتك. أسئلة اختيارية تساعد سام يجهّز — مفيش مواعيد وهمية على الصفحة.',
                 )}
               </p>
-              <div className="grid">
-                {items
-                  .filter((x: Item) => x.kind === 'reels' || x.prompt)
-                  .map((x: Item) => (
-                    <a
-                      key={x.id}
-                      className="card"
-                      href={
-                        x.kind === 'reels'
-                          ? (ar ? '/ar' : '') + x.path
-                          : (ar ? '/ar' : '') + (x.path || path('guides'))
-                      }
-                    >
-                      <strong>{title(x)}</strong>
-                      <span>{desc(x)}</span>
-                    </a>
-                  ))}
+              <div className="connect-stage">
+                <div className="connect-visual">
+                  <img
+                    src="/identity/studio-portrait.webp"
+                    alt={t('Sam Sherif in the studio', 'سام شريف في الاستوديو')}
+                    loading="lazy"
+                  />
+                </div>
+                <div className="connect-panel">
+                  <Booking standalone ar={ar} link={initial.calendar} />
+                </div>
               </div>
-            </>
+            </div>
+          ) : page === 'reels' ? (
+            <ReelsHub
+              ar={ar}
+              items={items}
+              base={ar ? '/ar' : ''}
+              tools={items.filter((x: Item) => x.kind === 'tools')}
+            />
           ) : page === 'news' ? (
-            <>
-              <h1>
-                {t('The Wire', 'على الرادار')}
-                <i>.</i>
-              </h1>
-              {feed.items[0] && (
-                <article className="leadStory">
-                  <small>
-                    {feed.items[0].source} · {feed.items[0].date}
-                  </small>
-                  <h2>{feed.items[0].title}</h2>
-                  <a href={feed.items[0].url} target="_blank" rel="noopener noreferrer">
-                    {t('Open the original source', 'افتح المصدر الأصلي')}
-                  </a>
-                </article>
-              )}
-              <div className="choices">
-                {['AI', 'Tools', 'Business', 'Tech'].map((tab) => (
-                  <button key={tab} type="button">
-                    {tab}
-                  </button>
-                ))}
-              </div>
-              {newsList()}
-            </>
+            <Wire
+              ar={ar}
+              items={feed.items}
+              updated={feed.updated}
+              status={wireStatus}
+              retry={() => location.reload()}
+            />
           ) : (
             <>
               <h1>

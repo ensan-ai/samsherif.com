@@ -14,6 +14,9 @@ async function resolve({ params, searchParams }: Props) {
   const ar = (await searchParams)?.lang === 'ar' || section === 'ar'
   const page = section === 'ar' ? 'home' : section
   const initial = await current(ar)
+  if (page === 'academy' && slug === 'preview') {
+    return { ar, page: 'academy-preview', initial, item: undefined }
+  }
   const item = slug ? initial.data.items.find((x) => x.path === '/' + page + '/' + slug) : undefined
   if (
     slug
